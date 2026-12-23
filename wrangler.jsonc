@@ -1,0 +1,10 @@
+// Cloudflare Workers static assets — serves the built web app (apps/web) only.
+// The API is deployed separately on Render (see render.yaml).
+{
+  "name": "chitrapata",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./apps/web/dist",
+    "not_found_handling": "single-page-application"
+  }
+}
