@@ -89,7 +89,7 @@ app.get('/api/health', (_req, res) => {
 app.use('/api/auth', authRouter);
 app.use(
   '/api/uploads',
-  remoteUploadsEnabled
+  remoteUploadsEnabled()
     ? redirectToRemoteUpload
     : express.static(uploadsRoot, { fallthrough: false, maxAge: '7d' }),
 );
