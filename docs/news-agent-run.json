@@ -1,0 +1,79 @@
+{
+  "at": "2026-09-30T18:19:48.658Z",
+  "dryRun": false,
+  "limit": 15,
+  "stats": {
+    "sourcesCollected": 4,
+    "fetched": 61,
+    "extracted": 61,
+    "linkedMovie": 1,
+    "linkedPerson": 0,
+    "duplicates": 0,
+    "rejectedSource": 0,
+    "created": 15,
+    "updated": 0,
+    "errors": []
+  },
+  "sample": [
+    {
+      "title": "Dhruva Sarja unveils Ravenn trailer as Kannada cinema makes a crow a hero - Cinema Express",
+      "action": "create:dhruva-sarja-unveils-ravenn-trailer-as-kannada-cinema-makes-a-crow-a-hero-cinema"
+    },
+    {
+      "title": "‘Premada Oorali’: Is this Kannada film worth the hype? - The Hindu",
+      "action": "create:premada-oorali-is-this-kannada-film-worth-the-hype-the-hindu"
+    },
+    {
+      "title": "Kannada Movie Review–Rudrabhishekam: Veeragase tale stuck in the past - Bangalore Mirror",
+      "action": "create:kannada-movie-review-rudrabhishekam-veeragase-tale-stuck-in-the-past-bangalore-m"
+    },
+    {
+      "title": "National Film Awards - PIB",
+      "action": "create:national-film-awards-pib"
+    },
+    {
+      "title": "Video review: Plenty of thrills in this eerie but imperfect Kannada horror film - India Today",
+      "action": "create:video-review-plenty-of-thrills-in-this-eerie-but-imperfect-kannada-horror-film-i"
+    },
+    {
+      "title": "Kannada Film Industry Reacts To ‘Toxic’ Box-Office Run: ‘Everyone Wanted Yash And The Film To Win’ - The Hollywood Reporter India",
+      "action": "create:kannada-film-industry-reacts-to-toxic-box-office-run-everyone-wanted-yash-and-th"
+    },
+    {
+      "title": "31 Years after Dr Rajkumar, Anant Nag brings Dadasaheb Phalke Award to Kannada cinema - The Indian Express",
+      "action": "create:31-years-after-dr-rajkumar-anant-nag-brings-dadasaheb-phalke-award-to-kannada-ci"
+    },
+    {
+      "title": "Kannada Movie Review–Common Man: A common flick for common people - Bangalore Mirror",
+      "action": "create:kannada-movie-review-common-man-a-common-flick-for-common-people-bangalore-mirro"
+    },
+    {
+      "title": "Big budgets, bigger losses: Is pan-India ambition hurting Kannada cinema? - Deccan Herald",
+      "action": "create:big-budgets-bigger-losses-is-pan-india-ambition-hurting-kannada-cinema-deccan-he"
+    },
+    {
+      "title": "Filmmaker Aniketh Terdal’s award-winning short reimagines socio-political storytelling in Kannada cinema - newindianexpress.com",
+      "action": "create:filmmaker-aniketh-terdal-s-award-winning-short-reimagines-socio-political-storyt"
+    },
+    {
+      "title": "Where are Kannada cinema’s next stars? - The Hindu",
+      "action": "create:where-are-kannada-cinema-s-next-stars-the-hindu"
+    },
+    {
+      "title": "Kannada cinema is my home turf: Pavan Wadeyar - Cinema Express",
+      "action": "create:kannada-cinema-is-my-home-turf-pavan-wadeyar-cinema-express"
+    },
+    {
+      "title": "Anant Nag, second Kannada star to win Dadasaheb Phalke - The Hindu",
+      "action": "create:anant-nag-second-kannada-star-to-win-dadasaheb-phalke-the-hindu"
+    },
+    {
+      "title": "Yash’s blueprint for Indian cinema - The Times of India",
+      "action": "create:yash-s-blueprint-for-indian-cinema-the-times-of-india"
+    },
+    {
+      "title": "'Cinema is bigger than me’, is the Kannada film industry listening? - The Times of India",
+      "action": "create:cinema-is-bigger-than-me-is-the-kannada-film-industry-listening-the-times-of-ind"
+    }
+  ]
+}

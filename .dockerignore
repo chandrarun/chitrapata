@@ -1,0 +1,12 @@
+**/node_modules
+**/dist
+**/.vite
+.git
+.env
+.env.*
+!.env.example
+apps/api/uploads
+scripts/python
+docs
+.specify
+.cursor

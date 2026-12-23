@@ -1,0 +1,93 @@
+{
+  "brand": {
+    "name": "ಚಿತ್ರಪಟ",
+    "latin": "Chitrapata",
+    "tagline": "ಸಿನಿಮಾದಿಂದ ಪ್ರೇಕ್ಷಕರಿಗೆ",
+    "taglineEn": "Connecting Cinema to Audience"
+  },
+  "nav": {
+    "home": "Home",
+    "movies": "Movies",
+    "news": "News",
+    "people": "Gallery",
+    "gallery": "Gallery",
+    "scripts": "Scripts",
+    "calendar": "Calendar",
+    "search": "Search",
+    "more": "More"
+  },
+  "scripts": {
+    "eyebrow": "Archive",
+    "subtitle": "Read Kannada film screenplays, dialogue continuity, and treatments in the built-in PDF viewer.",
+    "searchPlaceholder": "Search scripts or writers",
+    "allTypes": "All",
+    "pages": "{{count}} pages",
+    "relatedFilm": "Related film:",
+    "types": {
+      "SCREENPLAY": "Screenplay",
+      "DIALOGUE": "Dialogue",
+      "TREATMENT": "Treatment",
+      "SYNOPSIS": "Synopsis",
+      "OTHER": "Other"
+    }
+  },
+  "home": {
+    "today": "Kannada Cinema Today",
+    "releasedToday": "Released Today",
+    "runningToday": "Running Today",
+    "recentlyReleased": "Recently Released",
+    "theatrical": "Theatrical Releases",
+    "inTheatresToday": "In theatres today",
+    "viewTheatres": "View theatres",
+    "bookTickets": "Book tickets",
+    "nextShow": "Next show",
+    "theatresCount": "{{count}} theatres",
+    "releaseTba": "Release date to be announced",
+    "nowShowing": "Now Showing",
+    "latestNews": "Latest Cinema News",
+    "whatsHappening": "What's Happening",
+    "upcoming": "Upcoming Releases",
+    "production": "Production Tracker",
+    "experiences": "Cinema Experiences",
+    "gallery": "Featured Gallery",
+    "people": "In the Gallery",
+    "calendar": "Cinema Calendar",
+    "newsletter": "Follow updates",
+    "allKarnataka": "All Karnataka"
+  },
+  "common": {
+    "loading": "Loading…",
+    "retry": "Try again",
+    "empty": "No results found",
+    "error": "Something went wrong",
+    "readMore": "Read more",
+    "viewAll": "View all",
+    "offline": "You are offline"
+  },
+  "movies": {
+    "directory": "Kannada film directory",
+    "year": "Year",
+    "allYears": "All years",
+    "monthUntitled": "Date TBA",
+    "filmsCount": "{{count}} films",
+    "totalFilms": "{{count}} films in the directory",
+    "filterStatus": "Status",
+    "talkieEra": "Kannada talkies from 1934 (Sati Sulochana)",
+    "trailer": "Trailer",
+    "noTrailer": "No trailer Added",
+    "watchTrailer": "Watch trailer",
+    "fullMovie": "Full movie",
+    "watchFullMovie": "Watch full movie",
+    "closeTrailer": "Close",
+    "watchOnYoutube": "Watch on YouTube",
+    "overview": "Overview"
+  },
+  "stats": {
+    "nowShowing": "Now showing",
+    "shooting": "Shooting",
+    "announced": "Announced",
+    "postProduction": "Post",
+    "releasingThisWeek": "This week",
+    "trending": "Trending"
+  }
+}

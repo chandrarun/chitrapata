@@ -1,0 +1,153 @@
+@import 'tailwindcss';
+
+/**
+ * ಚಿತ್ರಪಟ / Chitrapata — Cinema to Audience
+ * Dark cinematic UI: charcoal canvas + gold accents (design mockup).
+ */
+@theme {
+  --color-bg: #0a0a0a;
+  --color-surface: #141414;
+  --color-surface-2: #1c1c1c;
+  --color-border: #2a2a2a;
+  --color-accent: #d4af37;
+  --color-accent-soft: #e8c547;
+  --color-cinema: #c62828;
+  --color-text: #f5f5f5;
+  --color-muted: #9a9a9a;
+  --font-display: 'Inter', system-ui, sans-serif;
+  --font-kannada: 'Inter', 'Noto Sans Kannada', system-ui, sans-serif;
+  --font-sans: 'Inter', system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-bg text-text font-sans antialiased;
+    min-height: 100dvh;
+    background-color: var(--color-bg);
+    background-image:
+      radial-gradient(ellipse 80% 50% at 20% -5%, rgba(212, 175, 55, 0.08), transparent 55%),
+      radial-gradient(ellipse 60% 40% at 100% 10%, rgba(198, 40, 40, 0.06), transparent 50%),
+      linear-gradient(180deg, #0c0c0c 0%, #0a0a0a 50%, #080808 100%);
+    background-attachment: scroll;
+  }
+
+  @media (min-width: 768px) {
+    body {
+      background-attachment: fixed;
+    }
+  }
+
+  #root {
+    position: relative;
+    z-index: 1;
+  }
+
+  ::selection {
+    background: rgba(212, 175, 55, 0.35);
+    color: #0a0a0a;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  a {
+    text-underline-offset: 0.2em;
+  }
+
+  img {
+    max-width: 100%;
+  }
+}
+
+@layer utilities {
+  .font-display {
+    font-family: var(--font-display);
+  }
+  .font-kannada {
+    font-family: var(--font-kannada);
+  }
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+  .safe-pb {
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  }
+  .safe-pt {
+    padding-top: env(safe-area-inset-top);
+  }
+  .safe-px {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+
+  .surface-card {
+    @apply rounded-xl border border-border bg-surface;
+  }
+
+  .hero-scrim {
+    background: linear-gradient(
+      90deg,
+      rgba(10, 10, 10, 0.82) 0%,
+      rgba(10, 10, 10, 0.55) 38%,
+      rgba(10, 10, 10, 0.28) 65%,
+      rgba(10, 10, 10, 0.45) 100%
+    );
+  }
+
+  .hero-scrim-bottom {
+    background: linear-gradient(
+      180deg,
+      rgba(10, 10, 10, 0.35) 0%,
+      transparent 28%,
+      transparent 55%,
+      rgba(10, 10, 10, 0.75) 100%
+    );
+  }
+
+  .hero-banner-img {
+    image-rendering: auto;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+  }
+
+  .hero-bg-blur {
+    transform: scale(1.18);
+    filter: blur(28px);
+    opacity: 0.95;
+  }
+
+  .hero-poster-frame {
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.12),
+      0 28px 60px -20px rgba(0, 0, 0, 0.85);
+  }
+
+  .btn-gold {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-[#0a0a0a] transition hover:bg-accent-soft;
+  }
+
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-text/40 bg-transparent px-5 py-2.5 text-sm font-medium text-text transition hover:border-accent hover:text-accent;
+  }
+
+  .section-label {
+    @apply text-2xl font-bold tracking-tight text-text sm:text-3xl;
+  }
+}
+
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}

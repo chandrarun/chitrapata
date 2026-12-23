@@ -1,0 +1,93 @@
+{
+  "brand": {
+    "name": "ಚಿತ್ರಪಟ",
+    "latin": "Chitrapata",
+    "tagline": "ಸಿನಿಮಾದಿಂದ ಪ್ರೇಕ್ಷಕರಿಗೆ",
+    "taglineEn": "Connecting Cinema to Audience"
+  },
+  "nav": {
+    "home": "ಮುಖಪುಟ",
+    "movies": "ಚಿತ್ರಗಳು",
+    "news": "ಸುದ್ದಿ",
+    "people": "ಗ್ಯಾಲರಿ",
+    "gallery": "ಗ್ಯಾಲರಿ",
+    "scripts": "ಸ್ಕ್ರಿಪ್ಟ್‌ಗಳು",
+    "calendar": "ಕ್ಯಾಲೆಂಡರ್",
+    "search": "ಹುಡುಕಿ",
+    "more": "ಇನ್ನಷ್ಟು"
+  },
+  "scripts": {
+    "eyebrow": "ಆರ್ಕೈವ್",
+    "subtitle": "ಕನ್ನಡ ಚಿತ್ರಕಥೆ, ಸಂಭಾಷಣೆ ಮತ್ತು ಟ್ರೀಟ್‌ಮೆಂಟ್‌ಗಳನ್ನು ಪಿಡಿಎಫ್ ವೀಕ್ಷಕದಲ್ಲಿ ಓದಿ.",
+    "searchPlaceholder": "ಸ್ಕ್ರಿಪ್ಟ್ ಅಥವಾ ಲೇಖಕರನ್ನು ಹುಡುಕಿ",
+    "allTypes": "ಎಲ್ಲಾ",
+    "pages": "{{count}} ಪುಟಗಳು",
+    "relatedFilm": "ಸಂಬಂಧಿತ ಚಿತ್ರ:",
+    "types": {
+      "SCREENPLAY": "ಚಿತ್ರಕಥೆ",
+      "DIALOGUE": "ಸಂಭಾಷಣೆ",
+      "TREATMENT": "ಟ್ರೀಟ್‌ಮೆಂಟ್",
+      "SYNOPSIS": "ಸಾರಾಂಶ",
+      "OTHER": "ಇತರೆ"
+    }
+  },
+  "home": {
+    "today": "ಕನ್ನಡ ಸಿನಿಮಾ ಇಂದು",
+    "releasedToday": "ಇಂದು ಬಿಡುಗಡೆಯಾದ ಚಿತ್ರಗಳು",
+    "runningToday": "ಇಂದು ಚಿತ್ರಮಂದಿರಗಳಲ್ಲಿ",
+    "recentlyReleased": "ಇತ್ತೀಚೆಗೆ ಬಿಡುಗಡೆಯಾದವು",
+    "theatrical": "ಥಿಯೇಟರ್ ಬಿಡುಗಡೆಗಳು",
+    "inTheatresToday": "ಇಂದು ಚಿತ್ರಮಂದಿರಗಳಲ್ಲಿ",
+    "viewTheatres": "ಚಿತ್ರಮಂದಿರಗಳನ್ನು ನೋಡಿ",
+    "bookTickets": "ಟಿಕೆಟ್ ಬುಕ್ ಮಾಡಿ",
+    "nextShow": "ಮುಂದಿನ ಪ್ರದರ್ಶನ",
+    "theatresCount": "{{count}} ಚಿತ್ರಮಂದಿರಗಳು",
+    "releaseTba": "ಬಿಡುಗಡೆ ದಿನಾಂಕ ಘೋಷಣೆಯಾಗಬೇಕಿದೆ",
+    "nowShowing": "ಈಗ ಥಿಯೇಟರ್‌ನಲ್ಲಿ",
+    "latestNews": "ತಾಜಾ ಸಿನಿಮಾ ಸುದ್ದಿ",
+    "whatsHappening": "ಏನಾಗುತ್ತಿದೆ",
+    "upcoming": "ಬರಲಿರುವ ಬಿಡುಗಡೆಗಳು",
+    "production": "ಪ್ರೊಡಕ್ಷನ್ ಟ್ರ್ಯಾಕರ್",
+    "experiences": "ಸಿನಿ ಅನುಭವ",
+    "gallery": "ವೈಶಿಷ್ಟ್ಯ ಗ್ಯಾಲರಿ",
+    "people": "ಗ್ಯಾಲರಿ",
+    "calendar": "ಸಿನಿಮಾ ಕ್ಯಾಲೆಂಡರ್",
+    "newsletter": "ನವೀಕರಣಗಳನ್ನು ಅನುಸರಿಸಿ",
+    "allKarnataka": "ಎಲ್ಲಾ ಕರ್ನಾಟಕ"
+  },
+  "common": {
+    "loading": "ಲೋಡ್ ಆಗುತ್ತಿದೆ…",
+    "retry": "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ",
+    "empty": "ಯಾವುದೇ ಫಲಿತಾಂಶಗಳಿಲ್ಲ",
+    "error": "ಏನೋ ತಪ್ಪಾಗಿದೆ",
+    "readMore": "ಇನ್ನಷ್ಟು ಓದಿ",
+    "viewAll": "ಎಲ್ಲಾ ನೋಡಿ",
+    "offline": "ನೀವು ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿದ್ದೀರಿ"
+  },
+  "movies": {
+    "directory": "ಕನ್ನಡ ಚಿತ್ರ ನಿರ್ದೇಶಿಕೆ",
+    "year": "ವರ್ಷ",
+    "allYears": "ಎಲ್ಲಾ ವರ್ಷಗಳು",
+    "monthUntitled": "ದಿನಾಂಕ ಬಾಕಿ",
+    "filmsCount": "{{count}} ಚಿತ್ರಗಳು",
+    "totalFilms": "ನಿರ್ದೇಶಿಕೆಯಲ್ಲಿ {{count}} ಚಿತ್ರಗಳು",
+    "filterStatus": "ಸ್ಥಿತಿ",
+    "talkieEra": "ಕನ್ನಡ ಟಾಕೀ ಯುಗ ೧೯೩೪ರಿಂದ (ಸತೀ ಸುಲೋಚನಾ)",
+    "trailer": "ಟ್ರೈಲರ್",
+    "noTrailer": "No trailer Added",
+    "watchTrailer": "ಟ್ರೈಲರ್ ನೋಡಿ",
+    "fullMovie": "ಪೂರ್ಣ ಚಿತ್ರ",
+    "watchFullMovie": "ಪೂರ್ಣ ಚಿತ್ರ ನೋಡಿ",
+    "closeTrailer": "ಮುಚ್ಚಿ",
+    "watchOnYoutube": "YouTube ನಲ್ಲಿ ನೋಡಿ",
+    "overview": "ಸಾರಾಂಶ"
+  },
+  "stats": {
+    "nowShowing": "ಪ್ರದರ್ಶನ",
+    "shooting": "ಶೂಟಿಂಗ್",
+    "announced": "ಘೋಷಣೆ",
+    "postProduction": "ಪೋಸ್ಟ್",
+    "releasingThisWeek": "ಈ ವಾರ",
+    "trending": "ಟ್ರೆಂಡಿಂಗ್"
+  }
+}

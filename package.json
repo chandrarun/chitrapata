@@ -1,0 +1,30 @@
+{
+  "name": "chitrapata",
+  "private": true,
+  "version": "0.1.0",
+  "description": "ಚಿತ್ರಪಟ — Chitrapata: Cinema to Audience",
+  "packageManager": "pnpm@9.15.0",
+  "scripts": {
+    "dev": "pnpm -r --parallel --filter @chitrapata/web --filter @chitrapata/api run dev",
+    "dev:web": "pnpm --filter @chitrapata/web dev",
+    "dev:api": "pnpm --filter @chitrapata/api dev",
+    "build": "pnpm -r run build",
+    "build:web": "pnpm --filter @chitrapata/web build",
+    "deploy:web": "pnpm build:web && npx wrangler pages deploy apps/web/dist --project-name chitrapata",
+    "lint": "pnpm -r run lint",
+    "db:generate": "pnpm --filter @chitrapata/database generate",
+    "db:migrate": "pnpm --filter @chitrapata/database migrate",
+    "db:seed": "pnpm --filter @chitrapata/database seed",
+    "db:seed:intelligence": "pnpm --filter @chitrapata/database seed:intelligence",
+    "db:import:tmdb": "pnpm --filter @chitrapata/database import:tmdb",
+    "db:sync:releases": "pnpm --filter @chitrapata/database sync:releases",
+    "db:studio": "pnpm --filter @chitrapata/database studio",
+    "test:intelligence": "pnpm --filter @chitrapata/intelligence test",
+    "format": "prettier -w \"**/*.{ts,tsx,js,json,md}\""
+  },
+  "devDependencies": {
+    "prettier": "^3.5.3",
+    "turbo": "^2.5.0",
+    "typescript": "~5.8.3"
+  }
+}

@@ -1,0 +1,399 @@
+{
+  "summary": {
+    "totalPeopleWithUrls": 35,
+    "flatColumns": {
+      "instagram": 7,
+      "twitter": 4,
+      "wikipedia": 35,
+      "imdb": 0
+    },
+    "socialAccounts": 0
+  },
+  "people": [
+    {
+      "id": "4d91756d-8e48-406b-8fec-33918819488e",
+      "slug": "aditi-sagar",
+      "nameEn": "Aditi Sagar",
+      "nameKn": null,
+      "instagramUrl": null,
+      "twitterUrl": null,
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Aditi_Sagar",
+      "imdbUrl": null,
+      "socialAccounts": []
+    },
+    {
+      "id": "5205ca23-51d4-49f7-908d-7c91b65e9b52",
+      "slug": "aishani-shetty",
+      "nameEn": "Aishani Shetty",
+      "nameKn": null,
+      "instagramUrl": null,
+      "twitterUrl": null,
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Aishani_Shetty",
+      "imdbUrl": null,
+      "socialAccounts": []
+    },
+    {
+      "id": "c47e18ca-e592-4028-98e3-4968a0eb5d0d",
+      "slug": "ajai-rao",
+      "nameEn": "Ajai Rao",
+      "nameKn": null,
+      "instagramUrl": null,
+      "twitterUrl": null,
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Ajay_Rao",
+      "imdbUrl": null,
+      "socialAccounts": []
+    },
+    {
+      "id": "b12e07b7-293d-4ace-9189-0bc656a00dde",
+      "slug": "ambareesh",
+      "nameEn": "Ambareesh",
+      "nameKn": null,
+      "instagramUrl": null,
+      "twitterUrl": null,
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Ambareesh",
+      "imdbUrl": null,
+      "socialAccounts": []
+    },
+    {
+      "id": "e3d122e2-5df0-4119-ad18-919de6b6bd5b",
+      "slug": "ambika",
+      "nameEn": "Ambika",
+      "nameKn": null,
+      "instagramUrl": null,
+      "twitterUrl": null,
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Ambika_(actress)",
+      "imdbUrl": null,
+      "socialAccounts": []
+    },
+    {
+      "id": "fccd4466-94aa-42dd-a089-f7bc985337c4",
+      "slug": "anuradha",
+      "nameEn": "Anuradha",
+      "nameKn": null,
+      "instagramUrl": null,
+      "twitterUrl": null,
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Anuradha_(actress)",
+      "imdbUrl": null,
+      "socialAccounts": []
+    },
+    {
+      "id": "b22ba134-68eb-4f78-906a-4ed8e1325d5a",
+      "slug": "anveshi-jain",
+      "nameEn": "Anveshi Jain",
+      "nameKn": null,
+      "instagramUrl": "https://www.instagram.com/anveshi25/",
+      "twitterUrl": null,
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Anveshi_Jain",
+      "imdbUrl": null,
+      "socialAccounts": []
+    },
+    {
+      "id": "267f9b31-8bf6-4358-9a36-553c01bc4f79",
+      "slug": "archana-kottige",
+      "nameEn": "Archana Kottige",
+      "nameKn": null,
+      "instagramUrl": null,
+      "twitterUrl": null,
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Archana_Kottige",
+      "imdbUrl": null,
+      "socialAccounts": []
+    },
+    {
+      "id": "65c272a0-3d09-42c7-bb5e-179d82006fb6",
+      "slug": "balaraj",
+      "nameEn": "Balaraj",
+      "nameKn": null,
+      "instagramUrl": null,
+      "twitterUrl": null,
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Balaraj",
+      "imdbUrl": null,
+      "socialAccounts": []
+    },
+    {
+      "id": "738aaf84-dc6b-4fa0-a71d-7f74afe33add",
+      "slug": "devaraj",
+      "nameEn": "Devaraj",
+      "nameKn": null,
+      "instagramUrl": null,
+      "twitterUrl": null,
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Devaraj",
+      "imdbUrl": null,
+      "socialAccounts": []
+    },
+    {
+      "id": "0b378431-0ade-4550-8520-696686e26cee",
+      "slug": "dheekshith-shetty",
+      "nameEn": "Dheekshith Shetty",
+      "nameKn": null,
+      "instagramUrl": "https://www.instagram.com/dheekshithshettyofficial/",
+      "twitterUrl": null,
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Dheekshith_Shetty",
+      "imdbUrl": null,
+      "socialAccounts": []
+    },
+    {
+      "id": "ae1b7923-bc0b-4ced-8c8d-f4ec3a34761f",
+      "slug": "dhruva-sarja",
+      "nameEn": "Dhruva Sarja",
+      "nameKn": null,
+      "instagramUrl": "https://www.instagram.com/dhruva_sarjaa/",
+      "twitterUrl": "https://x.com/DhruvaSarja",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Dhruva_Sarja",
+      "imdbUrl": null,
+      "socialAccounts": []
+    },
+    {
+      "id": "4e119c30-1df7-4e06-9460-8a8c22d34d31",
+      "slug": "geetha",
+      "nameEn": "Geetha",
+      "nameKn": null,
+      "instagramUrl": null,
+      "twitterUrl": null,
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Geetha_(actress)",
+      "imdbUrl": null,
+      "socialAccounts": []
+    },
+    {
+      "id": "dec4e134-c872-4650-95d9-20997d32fbbe",
+      "slug": "gopalkrishna-deshpande",
+      "nameEn": "Gopalkrishna Deshpande",
+      "nameKn": null,
+      "instagramUrl": null,
+      "twitterUrl": null,
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Gopalkrishna_Deshpande",
+      "imdbUrl": null,
+      "socialAccounts": []
+    },
+    {
+      "id": "801284a9-c72c-4898-a07b-5c5d98740790",
+      "slug": "jaggesh",
+      "nameEn": "Jaggesh",
+      "nameKn": null,
+      "instagramUrl": null,
+      "twitterUrl": null,
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Jaggesh",
+      "imdbUrl": null,
+      "socialAccounts": []
+    },
+    {
+      "id": "e450cb45-e7f6-45f7-bde6-1942c6376784",
+      "slug": "jayaram",
+      "nameEn": "Jayaram",
+      "nameKn": null,
+      "instagramUrl": null,
+      "twitterUrl": null,
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Jayaram",
+      "imdbUrl": null,
+      "socialAccounts": []
+    },
+    {
+      "id": "160784de-1c2c-4f6d-a092-485d8b395d79",
+      "slug": "p-ravi-shankar",
+      "nameEn": "P. Ravi Shankar",
+      "nameKn": null,
+      "instagramUrl": null,
+      "twitterUrl": null,
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/P._Ravi_Shankar",
+      "imdbUrl": null,
+      "socialAccounts": []
+    },
+    {
+      "id": "4de8fadc-635c-475c-bfed-9f63faaed07b",
+      "slug": "raj-b-shetty",
+      "nameEn": "Raj B Shetty",
+      "nameKn": null,
+      "instagramUrl": null,
+      "twitterUrl": null,
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Raj_B._Shetty",
+      "imdbUrl": null,
+      "socialAccounts": []
+    },
+    {
+      "id": "6363e25a-cc79-4c5c-bfc0-61296609fbc8",
+      "slug": "rakshit-shetty",
+      "nameEn": "Rakshit Shetty",
+      "nameKn": null,
+      "instagramUrl": null,
+      "twitterUrl": null,
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Rakshit_Shetty",
+      "imdbUrl": null,
+      "socialAccounts": []
+    },
+    {
+      "id": "92a2de80-1dd6-45d8-baae-e0d0605ddd1d",
+      "slug": "ramesh-aravind",
+      "nameEn": "Ramesh Aravind",
+      "nameKn": null,
+      "instagramUrl": null,
+      "twitterUrl": null,
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Ramesh_Aravind",
+      "imdbUrl": null,
+      "socialAccounts": []
+    },
+    {
+      "id": "502b841c-8802-4d7c-aeb6-c1443e6fb4af",
+      "slug": "raveena-tandon",
+      "nameEn": "Raveena Tandon",
+      "nameKn": null,
+      "instagramUrl": "https://www.instagram.com/officialraveenatandon/",
+      "twitterUrl": "https://x.com/TandonRaveena",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Raveena_Tandon",
+      "imdbUrl": null,
+      "socialAccounts": []
+    },
+    {
+      "id": "d0c237ce-54d6-4e8d-9cb0-f9431d53fb95",
+      "slug": "rishab-shetty",
+      "nameEn": "Rishab Shetty",
+      "nameKn": null,
+      "instagramUrl": null,
+      "twitterUrl": null,
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Rishab_Shetty",
+      "imdbUrl": null,
+      "socialAccounts": []
+    },
+    {
+      "id": "61b462f1-4015-4241-81d9-810ef35be889",
+      "slug": "sanjay-dutt",
+      "nameEn": "Sanjay Dutt",
+      "nameKn": null,
+      "instagramUrl": "https://www.instagram.com/duttsanjay/",
+      "twitterUrl": "https://x.com/duttsanjay",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Sanjay_Dutt",
+      "imdbUrl": null,
+      "socialAccounts": []
+    },
+    {
+      "id": "87aa0053-382b-4d84-a65a-02d452bb96fd",
+      "slug": "shiva-rajkumar",
+      "nameEn": "Shiva Rajkumar",
+      "nameKn": null,
+      "instagramUrl": "https://www.instagram.com/nimmashivarajkumar/",
+      "twitterUrl": null,
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Shiva_Rajkumar",
+      "imdbUrl": null,
+      "socialAccounts": []
+    },
+    {
+      "id": "6f017d55-08fa-4715-ad73-c57a99893e8b",
+      "slug": "shobhraj",
+      "nameEn": "Shobhraj",
+      "nameKn": null,
+      "instagramUrl": null,
+      "twitterUrl": null,
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Shobhraj",
+      "imdbUrl": null,
+      "socialAccounts": []
+    },
+    {
+      "id": "be98ee63-25ca-461e-9e78-6b80f65a6eba",
+      "slug": "srinagar-kitty",
+      "nameEn": "Srinagar Kitty",
+      "nameKn": null,
+      "instagramUrl": null,
+      "twitterUrl": null,
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Srinagara_Kitty",
+      "imdbUrl": null,
+      "socialAccounts": []
+    },
+    {
+      "id": "fd719c76-d756-43bb-97e1-7af03da97d13",
+      "slug": "srinath",
+      "nameEn": "Srinath",
+      "nameKn": null,
+      "instagramUrl": null,
+      "twitterUrl": null,
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/A._Srinath",
+      "imdbUrl": null,
+      "socialAccounts": []
+    },
+    {
+      "id": "b1adef31-f1aa-4ec0-af24-be72fd4ff045",
+      "slug": "srinivasa-murthy",
+      "nameEn": "Srinivasa Murthy",
+      "nameKn": null,
+      "instagramUrl": null,
+      "twitterUrl": null,
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Srinivasa_Murthy",
+      "imdbUrl": null,
+      "socialAccounts": []
+    },
+    {
+      "id": "b263531e-e184-43be-af11-a131c2225f96",
+      "slug": "sudha-belawadi",
+      "nameEn": "Sudha Belawadi",
+      "nameKn": null,
+      "instagramUrl": null,
+      "twitterUrl": null,
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Sudha_Belawadi",
+      "imdbUrl": null,
+      "socialAccounts": []
+    },
+    {
+      "id": "7a602ec3-45e2-4c81-8fe8-78f142cb018b",
+      "slug": "tara",
+      "nameEn": "Tara",
+      "nameKn": null,
+      "instagramUrl": null,
+      "twitterUrl": null,
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Tara_(Assamese_actress)",
+      "imdbUrl": null,
+      "socialAccounts": []
+    },
+    {
+      "id": "28552559-72aa-4a42-ad07-2594240e44cf",
+      "slug": "vijay-raghavendra",
+      "nameEn": "Vijay Raghavendra",
+      "nameKn": null,
+      "instagramUrl": null,
+      "twitterUrl": null,
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Vijay_Raghavendra",
+      "imdbUrl": null,
+      "socialAccounts": []
+    },
+    {
+      "id": "e06709d6-1ca0-4c73-a601-06c47e5c9ea6",
+      "slug": "vinay-rajkumar",
+      "nameEn": "Vinay Rajkumar",
+      "nameKn": null,
+      "instagramUrl": null,
+      "twitterUrl": null,
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Vinay_Rajkumar",
+      "imdbUrl": null,
+      "socialAccounts": []
+    },
+    {
+      "id": "42ff564f-6ec8-4df5-925a-6f3c50c55b8d",
+      "slug": "vishnuvardhan",
+      "nameEn": "Vishnuvardhan",
+      "nameKn": null,
+      "instagramUrl": null,
+      "twitterUrl": null,
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Vishnuvardhan_(actor)",
+      "imdbUrl": null,
+      "socialAccounts": []
+    },
+    {
+      "id": "bf07707a-7dcd-4560-9adf-6f57afd1844d",
+      "slug": "yash",
+      "nameEn": "Yash",
+      "nameKn": null,
+      "instagramUrl": "https://www.instagram.com/thenameisyash/",
+      "twitterUrl": "https://x.com/TheNameIsYash",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Yash_(actor)",
+      "imdbUrl": null,
+      "socialAccounts": []
+    },
+    {
+      "id": "d73da245-553f-4a87-bca9-7b2a287b6d77",
+      "slug": "yogesh",
+      "nameEn": "Yogesh",
+      "nameKn": null,
+      "instagramUrl": null,
+      "twitterUrl": null,
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Yogesh",
+      "imdbUrl": null,
+      "socialAccounts": []
+    }
+  ]
+}

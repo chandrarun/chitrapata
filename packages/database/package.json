@@ -1,0 +1,50 @@
+{
+  "name": "@chitrapata/database",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "generate": "prisma generate",
+    "migrate": "prisma migrate dev",
+    "migrate:deploy": "prisma migrate deploy",
+    "seed": "tsx prisma/seed.ts",
+    "seed:admin": "tsx prisma/seed-admin.ts",
+    "seed:intelligence": "tsx prisma/seed-intelligence.ts",
+    "seed:filmmaking": "tsx prisma/seed-filmmaking.ts",
+    "seed:cities": "tsx prisma/seed-cities.ts",
+    "seed:theatres": "tsx prisma/seed-osm-theatres.ts",
+    "backfill:posters": "tsx prisma/backfill-posters.ts",
+    "import:tmdb": "tsx prisma/import-tmdb.ts",
+    "sync:releases": "tsx prisma/sync-releases.ts",
+    "backfill:release-dates": "tsx prisma/backfill-release-dates.ts",
+    "validate:releases": "tsx prisma/validate-release-dates.ts",
+    "seed:year-directory": "tsx prisma/seed-year-directory.ts",
+    "backfill:trailers": "tsx prisma/backfill-trailers.ts",
+    "backfill:full-movies": "tsx prisma/backfill-full-movies.ts",
+    "enrich:media": "tsx prisma/enrich-missing-media.ts",
+    "enrich:people": "tsx prisma/enrich-people-photos.ts",
+    "research:person-social": "tsx prisma/research-person-social.ts",
+    "research:person-social:batch": "tsx prisma/research-person-social-batch.ts",
+    "list:person-urls": "tsx prisma/list-person-urls.ts",
+    "sync:person-social-accounts": "tsx prisma/sync-person-social-accounts.ts",
+    "studio": "prisma studio",
+    "build": "prisma generate"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.5.0",
+    "dotenv": "^16.6.1"
+  },
+  "devDependencies": {
+    "prisma": "^6.5.0",
+    "tsx": "^4.19.3",
+    "typescript": "~5.8.3"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  }
+}

@@ -1,0 +1,220 @@
+{
+  "at": "2026-10-02T09:48:17.068Z",
+  "source": "full_movie_agent",
+  "via": "admin_api",
+  "dryRun": false,
+  "missingOnly": true,
+  "year": null,
+  "limit": null,
+  "processed": 2915,
+  "found": 0,
+  "missing": 2915,
+  "failed": 0,
+  "written": 0,
+  "skippedRejected": 0,
+  "skippedExisting": 0,
+  "stoppedForQuota": false,
+  "sampleHits": [],
+  "sampleMissing": [
+    {
+      "title": "10th 'B'",
+      "year": 2026
+    },
+    {
+      "title": "Alpha: Men Love Vengeance",
+      "year": 2026
+    },
+    {
+      "title": "Amartha",
+      "year": 2026
+    },
+    {
+      "title": "America America 2",
+      "year": 2026
+    },
+    {
+      "title": "Amruthaanjan",
+      "year": 2026
+    },
+    {
+      "title": "Anna From Mexico",
+      "year": 2026
+    },
+    {
+      "title": "Ayogya 2",
+      "year": 2026
+    },
+    {
+      "title": "Bail",
+      "year": 2026
+    },
+    {
+      "title": "Balaramana Dinagalu",
+      "year": 2026
+    },
+    {
+      "title": "Border Diaries",
+      "year": 2026
+    },
+    {
+      "title": "Boys Never Compromise",
+      "year": 2026
+    },
+    {
+      "title": "Brindavihari",
+      "year": 2026
+    },
+    {
+      "title": "CHANCE",
+      "year": 2026
+    },
+    {
+      "title": "City Lights",
+      "year": 2026
+    },
+    {
+      "title": "Claws and Teeth",
+      "year": 2026
+    },
+    {
+      "title": "College Kalavida",
+      "year": 2026
+    },
+    {
+      "title": "Crimson blood",
+      "year": 2026
+    },
+    {
+      "title": "Detective Teekshanaa",
+      "year": 2026
+    },
+    {
+      "title": "Devi Mahathme",
+      "year": 2026
+    },
+    {
+      "title": "Dynamo",
+      "year": 2026
+    },
+    {
+      "title": "Elalli - The Untold Story",
+      "year": 2026
+    },
+    {
+      "title": "Elra Kaaleliyatte Kaala",
+      "year": 2026
+    },
+    {
+      "title": "Father's Day",
+      "year": 2026
+    },
+    {
+      "title": "Graamaayana",
+      "year": 2026
+    },
+    {
+      "title": "Heggana Muddu",
+      "year": 2026
+    },
+    {
+      "title": "High Voltage Rakshak",
+      "year": 2026
+    },
+    {
+      "title": "Huli Jeevagalu",
+      "year": 2026
+    },
+    {
+      "title": "Imbu",
+      "year": 2026
+    },
+    {
+      "title": "JC The University",
+      "year": 2026
+    },
+    {
+      "title": "JEEVA",
+      "year": 2026
+    },
+    {
+      "title": "Jolly",
+      "year": 2026
+    },
+    {
+      "title": "Karavali",
+      "year": 2026
+    },
+    {
+      "title": "Karikaada",
+      "year": 2026
+    },
+    {
+      "title": "Kattemar",
+      "year": 2026
+    },
+    {
+      "title": "KD – The Devil",
+      "year": 2026
+    },
+    {
+      "title": "Lo Naveena",
+      "year": 2026
+    },
+    {
+      "title": "Lobha",
+      "year": 2026
+    },
+    {
+      "title": "Love Mocktail 3",
+      "year": 2026
+    },
+    {
+      "title": "Love Seasons",
+      "year": 2026
+    },
+    {
+      "title": "Maggi Pusthaka",
+      "year": 2026
+    },
+    {
+      "title": "Malenadina Rahasyamaya Pustaka",
+      "year": 2026
+    },
+    {
+      "title": "Manduka",
+      "year": 2026
+    },
+    {
+      "title": "Manga Maaya",
+      "year": 2026
+    },
+    {
+      "title": "Mango Pachcha",
+      "year": 2026
+    },
+    {
+      "title": "Mavuta",
+      "year": 2026
+    },
+    {
+      "title": "Moda Kavida Vaathavarana",
+      "year": 2026
+    },
+    {
+      "title": "Mother Promise",
+      "year": 2026
+    },
+    {
+      "title": "Mruthyudevate",
+      "year": 2026
+    },
+    {
+      "title": "Nanu Karunakara",
+      "year": 2026
+    },
+    {
+      "title": "Operation London Cafe",
+      "year": 2026
+    }
+  ]
+}

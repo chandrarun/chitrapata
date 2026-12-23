@@ -1,0 +1,5 @@
+playwright>=1.40.0
+psycopg[binary]>=3.2.0
+python-dotenv>=1.0.0
+# Optional fallback only (not used by default discovery):
+# yt-dlp>=2024.8.0

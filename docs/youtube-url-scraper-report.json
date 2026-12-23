@@ -1,0 +1,669 @@
+{
+  "at": "2026-10-03T09:50:19.342533+00:00",
+  "source": "youtube_url_scraper",
+  "runId": "8dd0870a-19c2-4dae-8062-8d9ea31a33ff",
+  "dryRun": false,
+  "missingOnly": true,
+  "headed": false,
+  "year": 2006,
+  "limit": null,
+  "stopped": false,
+  "processed": 53,
+  "verified": 29,
+  "rejected": 201,
+  "written": 29,
+  "missing": 0,
+  "blocked": 18,
+  "failed": 0,
+  "skippedRejected": 0,
+  "skippedExisting": 0,
+  "samplesVerified": [
+    {
+      "movie": "Dattha",
+      "year": 2006,
+      "videoId": "CMoYomuC4Yc",
+      "hitTitle": "ದತ್ತ Kannada Movie Darshan, Ramya, Keerthi Chawla, Komal - Super Hit Kannada Movies",
+      "score": 70,
+      "reason": "accepted:kannada_signal,title_kn_match,duration_60m+"
+    },
+    {
+      "movie": "Hubli",
+      "year": 2006,
+      "videoId": "jXMdfAHyhPs",
+      "hitTitle": "ಹುಬ್ಬಳ್ಳಿ Kannada Full Movie | action thriller film | Sudeep, Rakshitha | Sudeep Kannada Movies",
+      "score": 132,
+      "reason": "accepted:full_movie_phrase,kannada_signal,title_kn_match,year_match,duration_60m+"
+    },
+    {
+      "movie": "Jackpot",
+      "year": 2006,
+      "videoId": "zaMujsU4ucs",
+      "hitTitle": "Operation jackpot nalli C I D 999 - Kannada Full Movie",
+      "score": 145,
+      "reason": "accepted:full_movie_phrase,kannada_signal,title_exactish,duration_60m+"
+    },
+    {
+      "movie": "Jothe Jotheyali",
+      "year": 2006,
+      "videoId": "BAn6F0YPt5w",
+      "hitTitle": "Jothe Jotheyali kannada Full movie | kannada new movie | #kannadamovies #newkannadamovie #movies",
+      "score": 145,
+      "reason": "accepted:full_movie_phrase,kannada_signal,title_exactish,duration_60m+"
+    },
+    {
+      "movie": "Julie",
+      "year": 2006,
+      "videoId": "BV4lzUssB9o",
+      "hitTitle": "ಜೂಲಿ - JULIE | Kannada Full Movie | Ramya | Dino Morea | Sundeep Malani | Poornima Mohan | A2 Music",
+      "score": 170,
+      "reason": "accepted:full_movie_phrase,kannada_signal,title_kn_match,title_exactish,duration_60m+"
+    },
+    {
+      "movie": "Kallarali Hoovagi",
+      "year": 2006,
+      "videoId": "tBUqqOV9M8Y",
+      "hitTitle": "Kallarali Hoovagi Kannada Movie! Full Movie.Vijay Raghvendra.Ambarish",
+      "score": 145,
+      "reason": "accepted:full_movie_phrase,kannada_signal,title_exactish,duration_60m+"
+    },
+    {
+      "movie": "Kannadada Kanda",
+      "year": 2006,
+      "videoId": "M020i_085zk",
+      "hitTitle": "Kannadada Kanda - Kannada Full Movie | Kannada Movies | Vinod Raj, Daksha, Leelavathi",
+      "score": 145,
+      "reason": "accepted:full_movie_phrase,kannada_signal,title_exactish,duration_60m+"
+    },
+    {
+      "movie": "Madana",
+      "year": 2006,
+      "videoId": "rUA1LiX4zMI",
+      "hitTitle": "Madana - ಮದನ Kannada Full Movie | Aditya | Samiksha | Kannada Movies | TVNXT Kannada",
+      "score": 170,
+      "reason": "accepted:full_movie_phrase,kannada_signal,title_kn_match,title_exactish,duration_60m+"
+    },
+    {
+      "movie": "Mandya",
+      "year": 2006,
+      "videoId": "4UU6nxQLrDU",
+      "hitTitle": "Mandya | ಮಂಡ್ಯ | Kannada Full Movie | Darshan | Rakshitha | Radhika Kumaraswamy | Action Movie",
+      "score": 170,
+      "reason": "accepted:full_movie_phrase,kannada_signal,title_kn_match,title_exactish,duration_60m+"
+    },
+    {
+      "movie": "Mata",
+      "year": 2006,
+      "videoId": "V-ipOzKbwx0",
+      "hitTitle": "Mata - ಮಠ Kannada Full Movie | Jaggesh | RN Sudarshan | Mandya Ramesh | Thabla Nani | Comedy Movie",
+      "score": 170,
+      "reason": "accepted:full_movie_phrase,kannada_signal,title_kn_match,title_exactish,duration_60m+"
+    },
+    {
+      "movie": "Miss California",
+      "year": 2006,
+      "videoId": "0NkWpxttxj4",
+      "hitTitle": "America America Telugu Dubbed Movie | Diganth, Jahnavi, Soumya | Miss California Telugu Version",
+      "score": 87,
+      "reason": "accepted:title_exactish,year_match,duration_60m+"
+    },
+    {
+      "movie": "Mohini 9886788888",
+      "year": 2006,
+      "videoId": "tgIr2RY05uM",
+      "hitTitle": "Mohini 9886788888 2006 | Feat.Audithya, Sada | Full kannada Horror Movie",
+      "score": 107,
+      "reason": "accepted:kannada_signal,title_exactish,year_match,duration_60m+"
+    },
+    {
+      "movie": "Mungaru Male",
+      "year": 2006,
+      "videoId": "FDWBQpgeUYo",
+      "hitTitle": "Mungaru Male – ಮುಂಗಾರು ಮಳೆ |  Ganesh, Pooja Gandhi | Kannada SuperHit",
+      "score": 120,
+      "reason": "accepted:kannada_signal,title_kn_match,title_exactish,duration_60m+"
+    },
+    {
+      "movie": "My Autograph",
+      "year": 2006,
+      "videoId": "0aYUiSChTrs",
+      "hitTitle": "My Autograph - ಮೈ ಆಟೋಗ್ರಾಫ್ Full Movie| Kiccha Sudeep #myautograph #kannadamovie",
+      "score": 157,
+      "reason": "accepted:full_movie_phrase,kannada_signal,title_exactish,year_match,duration_60m+"
+    },
+    {
+      "movie": "Naayi Neralu",
+      "year": 2006,
+      "videoId": "8hNFpdNaa7o",
+      "hitTitle": "Naayi Neralu ನಾಯಿ ನೆರಳು | Award Winning Kannada Movie | Pavithra Lokesh | Girish Kasaravalli",
+      "score": 120,
+      "reason": "accepted:kannada_signal,title_kn_match,title_exactish,duration_60m+"
+    },
+    {
+      "movie": "Naga",
+      "year": 2006,
+      "videoId": "mfRvlUlJd9w",
+      "hitTitle": "Naga Pooja Kannada Full Movie | Dr Rajkumar | Leelavathi | Rajashree | Raghavendra Rao",
+      "score": 145,
+      "reason": "accepted:full_movie_phrase,kannada_signal,title_exactish,duration_60m+"
+    },
+    {
+      "movie": "Neelakanta",
+      "year": 2006,
+      "videoId": "1f_g_dW1VNk",
+      "hitTitle": "Neelakanta Kannada Full Movie | Ravichandran | Namita | Sridevika | Om Saiprakash",
+      "score": 145,
+      "reason": "accepted:full_movie_phrase,kannada_signal,title_exactish,duration_60m+"
+    },
+    {
+      "movie": "Neelkanta",
+      "year": 2006,
+      "videoId": "sPPVUw3s7zU",
+      "hitTitle": "ನೀಲಕಂಠ ಪೂರ್ಣ ಕನ್ನಡ ಚಲನಚಿತ್ರ ಎಚ್‌ಡಿ | Neelakanta Full Kannada Movie HD | Ravichandran and Namitha",
+      "score": 70,
+      "reason": "accepted:kannada_signal,title_kn_match,duration_60m+"
+    },
+    {
+      "movie": "Neenello Naanalle",
+      "year": 2006,
+      "videoId": "0E6sfkCA_lg",
+      "hitTitle": "Neenello Naanalle Kannada Full Movie | Vishnuvardhan | Aniruddha | Rakshita | Ananthnag",
+      "score": 145,
+      "reason": "accepted:full_movie_phrase,kannada_signal,title_exactish,duration_60m+"
+    },
+    {
+      "movie": "Nidhi",
+      "year": 2006,
+      "videoId": "o13HBNm_TKk",
+      "hitTitle": "Pancharangi | Kannada Full Movie HD | Diganth | Nidhi Subbaiah | Ananth Nag | Yogaraj Bhat",
+      "score": 145,
+      "reason": "accepted:full_movie_phrase,kannada_signal,title_exactish,duration_60m+"
+    },
+    {
+      "movie": "O Priyathama",
+      "year": 2006,
+      "videoId": "IFCpsHqycGk",
+      "hitTitle": "O Priyathama(2006) Kannada Full Movie",
+      "score": 157,
+      "reason": "accepted:full_movie_phrase,kannada_signal,title_exactish,year_match,duration_60m+"
+    },
+    {
+      "movie": "Odahuttidavalu",
+      "year": 2006,
+      "videoId": "VmieDLyTX_k",
+      "hitTitle": "ಒಡಹುಟ್ಟಿದವಲು ಚಲನಚಿತ್ರ | Odahuttidavalu Kannada Full Movie HD |  V. Ravichandran, Rakshita & Radhika",
+      "score": 145,
+      "reason": "accepted:full_movie_phrase,kannada_signal,title_exactish,duration_60m+"
+    },
+    {
+      "movie": "Pandavaru",
+      "year": 2006,
+      "videoId": "JcslVFwzFfA",
+      "hitTitle": "Paduvarahalli Pandavaru | Kannada Full Movie | Ambarish, Ramakrishna, Jai Jagadish | A2 Movies",
+      "score": 145,
+      "reason": "accepted:full_movie_phrase,kannada_signal,title_exactish,duration_60m+"
+    },
+    {
+      "movie": "Poojari",
+      "year": 2006,
+      "videoId": "YU6R5JUMJDk",
+      "hitTitle": "Poojari - ಪೂಜಾರಿ | Kannada Full Movie | Adi Lokesh, Neethu | Super Hit Kannada Latest Movies",
+      "score": 105,
+      "reason": "accepted:full_movie_phrase,kannada_signal,title_kn_match,title_exactish,duration_short"
+    },
+    {
+      "movie": "Ramya Chaitra Kala",
+      "year": 2006,
+      "videoId": "TBaQ-Ap5IJU",
+      "hitTitle": "Ramya Chaithrakala - ರಮ್ಯ ಚೈತ್ರಕಾಲ Kannada Full Movie | Sunil Kumar Desai | Sandeep | Nanditha",
+      "score": 75,
+      "reason": "accepted:full_movie_phrase,kannada_signal,title_kn_match,title_tokens:2/3,duration_short"
+    },
+    {
+      "movie": "Ravi Shastry",
+      "year": 2006,
+      "videoId": "NIrqP6LKKt8",
+      "hitTitle": "Ravi Shastri - ರವಿ ಶಾಸ್ತ್ರಿ Kannada Full Movie | Ravichandran | Sneha | Ananthnag | Doddanna",
+      "score": 65,
+      "reason": "accepted:full_movie_phrase,kannada_signal,title_kn_match,title_tokens:1/2,duration_short"
+    },
+    {
+      "movie": "Saavira Mettilu",
+      "year": 2006,
+      "videoId": "yLFbi_5KB5s",
+      "hitTitle": "Saavira Mettilu - Kannada Full Movie | 2006 | Puttanna Kanagal Last Movie | Jayanthi, Kalyankumar",
+      "score": 92,
+      "reason": "accepted:full_movie_phrase,kannada_signal,title_exactish,year_match,duration_short"
+    },
+    {
+      "movie": "Sevanthi Sevanthi",
+      "year": 2006,
+      "videoId": "ZbCmc4irgRU",
+      "hitTitle": "Sevanthi Sevanthi 2016 (HD) | Vijay Raghavendra & Ramya | Kannada Full Movies",
+      "score": 145,
+      "reason": "accepted:full_movie_phrase,kannada_signal,title_exactish,duration_60m+"
+    },
+    {
+      "movie": "Sevanti Sevanti",
+      "year": 2006,
+      "videoId": "ftGPwz4rSOk",
+      "hitTitle": "Kannada New Movies | Sevanti Sevanti Kannada Movies Full | Kannada Movies | Vijay Raghavendra,Ramya",
+      "score": 95,
+      "reason": "accepted:kannada_signal,title_exactish,duration_60m+"
+    }
+  ],
+  "samplesRejected": [
+    {
+      "movie": "Belli Mooditu",
+      "year": 2006,
+      "videoId": "l_MFpgxMm-I",
+      "hitTitle": "Belli Mooditho Koli Koogitho - Kaviratna Kalidasa - HD Video Song | Dr Rajkumar | M Ranga Rao",
+      "score": -90,
+      "reason": "rejected_trailer_like:title_tokens:1/2,trailer_or_short_penalty,duration_short"
+    },
+    {
+      "movie": "Belli Mooditu",
+      "year": 2006,
+      "videoId": "hhPMuN4jM08",
+      "hitTitle": "Doctor ಆಗಲು ಕಾಲೇಜಿಗೆ ನುಗ್ಗಿ ಗಲಾಟೆ ಮಾಡಿದ ಉಪ್ಪಿದಾದ | Uppi Daada MBBS Kannada Movie Part 01",
+      "score": -20,
+      "reason": "rejected_title_mismatch:kannada_signal,duration_short"
+    },
+    {
+      "movie": "Belli Mooditu",
+      "year": 2006,
+      "videoId": "eyIYMdgwEmo",
+      "hitTitle": "Bellimoda-ಬೆಳ್ಳಿಮೋಡ l Kalpana l Kalyan Kumar l puttanna kanagal if you able donate 1₹(Description)",
+      "score": -10,
+      "reason": "rejected_title_mismatch:kannada_signal,title_tokens:1/2,duration_short"
+    },
+    {
+      "movie": "Belli Mooditu",
+      "year": 2006,
+      "videoId": "JkwoWWapDZ0",
+      "hitTitle": "Belli Modagalu || Kannada Full HD Movie || Doddanna, Malashree, Ramesh Aravind || Upendra Kumar",
+      "score": 55,
+      "reason": "rejected_title_mismatch:kannada_signal,title_tokens:1/2,duration_60m+"
+    },
+    {
+      "movie": "Belli Mooditu",
+      "year": 2006,
+      "videoId": "4L0O5xPkn4I",
+      "hitTitle": "Belli Betta - ಬೆಳ್ಳಿ ಬೆಟ್ಟ | Kannada Full Movie | Sunil Rao, Manya, Shivamani | 2006 Love Story Film",
+      "score": 117,
+      "reason": "rejected_title_mismatch:full_movie_phrase,kannada_signal,title_tokens:1/2,year_match,duration_60m+"
+    },
+    {
+      "movie": "Belli Mooditu",
+      "year": 2006,
+      "videoId": "GW1lDJmvM9Y",
+      "hitTitle": "Beluvalada Madilalli | ಬೆಳುವಲದ ಮಡಿಲಲ್ಲಿ | Kannada Full Movie |  Rajesh | Kalpana |",
+      "score": 95,
+      "reason": "rejected_title_mismatch:full_movie_phrase,kannada_signal,duration_60m+"
+    },
+    {
+      "movie": "Belli Mooditu",
+      "year": 2006,
+      "videoId": "NKdXXREIgng",
+      "hitTitle": "Belli || Kannada HD Movie || Dr.Shivarajkumar || Krithi Karabanda || Action Movie",
+      "score": 55,
+      "reason": "rejected_title_mismatch:kannada_signal,title_tokens:1/2,duration_60m+"
+    },
+    {
+      "movie": "Belli Mooditu",
+      "year": 2006,
+      "videoId": "n_u_zEwPchM",
+      "hitTitle": "ತನ್ನ ಮಗಳನ್ನು ಪ್ರೀತಿಸುತ್ತಿದ್ದ ಶಿವುಗೆ ನಂಬಿಕೆ ದ್ರೋಹ ಮಾಡಿದ ಪೊಲೀಸ್ | Bindas Kannada Movie Part 04",
+      "score": 25,
+      "reason": "rejected_title_mismatch:kannada_signal"
+    },
+    {
+      "movie": "Dattha",
+      "year": 2006,
+      "videoId": "pXvEPazjFgc",
+      "hitTitle": "Datta Kannada HD Movie - Darshan, Ramya, Keerthi Chawla, Komal - Darshan's Datta Movie",
+      "score": 57,
+      "reason": "rejected_title_mismatch:kannada_signal,year_match,duration_60m+"
+    },
+    {
+      "movie": "Dattha",
+      "year": 2006,
+      "videoId": "G4lm_WmieEE",
+      "hitTitle": "Drive Kannada Full Movie 2026 | Super Hit Thriller Movie | Aadhi Pinisetty | Madonna Sebastian",
+      "score": 30,
+      "reason": "rejected_title_mismatch:full_movie_phrase,kannada_signal,duration_short"
+    },
+    {
+      "movie": "Dattha",
+      "year": 2006,
+      "videoId": "x3HsYmzIrKw",
+      "hitTitle": "Baare Baare Nanna Bajari Song - HD Video | Datta | Darshan | Ramya | Shankar Mahadevan, Malathi",
+      "score": -100,
+      "reason": "rejected_trailer_like:trailer_or_short_penalty,duration_short"
+    },
+    {
+      "movie": "Dattha",
+      "year": 2006,
+      "videoId": "E_POwm6xz84",
+      "hitTitle": "Back to Back Best Comedy Scenes of Komal and Darshan | Datta Kannada Movie",
+      "score": -35,
+      "reason": "rejected_trailer_like:kannada_signal,trailer_or_short_penalty"
+    },
+    {
+      "movie": "Dattha",
+      "year": 2006,
+      "videoId": "DPr-tWXepoA",
+      "hitTitle": "Ee Soundaryake Song - HD Video | Datta | Darshan | Keerthi Chawla | Kunal Ganjawala | Nanditha",
+      "score": -100,
+      "reason": "rejected_trailer_like:trailer_or_short_penalty,duration_short"
+    },
+    {
+      "movie": "Dattha",
+      "year": 2006,
+      "videoId": "NEuYlN-5rXY",
+      "hitTitle": "Manasa Manasa Video Song from Darshan & Ramya's Movie Dattha - Super Hit Kannada Song",
+      "score": -30,
+      "reason": "rejected_trailer_like:kannada_signal,title_exactish,trailer_or_short_penalty,duration_short"
+    },
+    {
+      "movie": "Dattha",
+      "year": 2006,
+      "videoId": "UcX-bU1SJGA",
+      "hitTitle": "Kannige Kanisuva Daivavu Ninamma Song - HD Video | Datta | Darshan | Madhu Balakrishna",
+      "score": -100,
+      "reason": "rejected_trailer_like:trailer_or_short_penalty,duration_short"
+    },
+    {
+      "movie": "Hetthavara Kanasu",
+      "year": 2006,
+      "videoId": "as5MKL-Sqlg",
+      "hitTitle": "Hettavara Kanasu Kannada Full Movie | Full HD | Family Drama",
+      "score": 40,
+      "reason": "rejected_title_mismatch:full_movie_phrase,kannada_signal,title_tokens:1/2,duration_short"
+    },
+    {
+      "movie": "Hetthavara Kanasu",
+      "year": 2006,
+      "videoId": "G4lm_WmieEE",
+      "hitTitle": "Drive Kannada Full Movie 2026 | Super Hit Thriller Movie | Aadhi Pinisetty | Madonna Sebastian",
+      "score": 30,
+      "reason": "rejected_title_mismatch:full_movie_phrase,kannada_signal,duration_short"
+    },
+    {
+      "movie": "Hetthavara Kanasu",
+      "year": 2006,
+      "videoId": "eq2ZgqISBak",
+      "hitTitle": "Hettahavaru Kannada 1996 | ಹೆತ್ತವರು",
+      "score": 45,
+      "reason": "rejected_title_mismatch:kannada_signal,duration_60m+"
+    },
+    {
+      "movie": "Hetthavara Kanasu",
+      "year": 2006,
+      "videoId": "QM1xmFD3UVQ",
+      "hitTitle": "Kotreshi Kanasu | ಕೊಟ್ರೇಶಿ ಕನಸು| Kannada Full Movie | Master Vijay Raghavendra| Karibasavaiah|umasri",
+      "score": 105,
+      "reason": "rejected_title_mismatch:full_movie_phrase,kannada_signal,title_tokens:1/2,duration_60m+"
+    },
+    {
+      "movie": "Hetthavara Kanasu",
+      "year": 2006,
+      "videoId": "-x_7xMpvMKI",
+      "hitTitle": "Kannada movie Super hit Hatavadi (2006) - HDRip - 900MB.mkv",
+      "score": 57,
+      "reason": "rejected_title_mismatch:kannada_signal,year_match,duration_60m+"
+    },
+    {
+      "movie": "Hetthavara Kanasu",
+      "year": 2006,
+      "videoId": "dON3RPi-sEU",
+      "hitTitle": "Tenali Rama ತೆನಾಲಿ ರಾಮ 2006 Kannada Comedy Full Movie | Ramesh Aravind, Jaggesh",
+      "score": 107,
+      "reason": "rejected_title_mismatch:full_movie_phrase,kannada_signal,year_match,duration_60m+"
+    },
+    {
+      "movie": "Hetthavara Kanasu",
+      "year": 2006,
+      "videoId": "qIsd78qLhgE",
+      "hitTitle": "Hetthavala Koogu | Kannada Superhit Action Movie |  Rajesh | Abhijith | Sithara | kannada Full Movie",
+      "score": 95,
+      "reason": "rejected_title_mismatch:full_movie_phrase,kannada_signal,duration_60m+"
+    },
+    {
+      "movie": "Hubli",
+      "year": 2006,
+      "videoId": "PgBwgLGVemo",
+      "hitTitle": "Emergency ಇದ್ದರು ಬಿರಿಯಾನಿ ತಿಂದ Inspector ಅಜಯ್ ಕುಮಾರ್ | Hubli Kannada Movie Part 08",
+      "score": 30,
+      "reason": "rejected_low_score:kannada_signal,title_exactish,duration_short"
+    },
+    {
+      "movie": "Hubli",
+      "year": 2006,
+      "videoId": "-Gt8lNnFiuw",
+      "hitTitle": "Sudeep Steals Peanuts From Tennis Krishna | Comedy Scene | Hubli Kannada Movie",
+      "score": -30,
+      "reason": "rejected_trailer_like:kannada_signal,title_exactish,trailer_or_short_penalty,duration_short"
+    },
+    {
+      "movie": "Hubli",
+      "year": 2006,
+      "videoId": "GO8-Aw-arb0",
+      "hitTitle": "Latest Kannada Crime Thriller Movie | Hubballi Daba | Pooja Gandhi | Ravi Shankar | Makrand Despande",
+      "score": 45,
+      "reason": "rejected_title_mismatch:kannada_signal,duration_60m+"
+    },
+    {
+      "movie": "Hubli",
+      "year": 2006,
+      "videoId": "iFa6wKZvUTA",
+      "hitTitle": "Police Officer Salutes Kiccha Sudeep In Jail After Seeing His Face | Hubli Kannada Movie Scene",
+      "score": -30,
+      "reason": "rejected_trailer_like:kannada_signal,title_exactish,trailer_or_short_penalty,duration_short"
+    },
+    {
+      "movie": "Jackpot",
+      "year": 2006,
+      "videoId": "Rp4uleiE64E",
+      "hitTitle": "Jackpot | Kannada Movie Full HD | Dhyan | A.Harsha | Shubha Poonja | Kannada Comedy Movie",
+      "score": 30,
+      "reason": "rejected_low_score:kannada_signal,title_exactish,duration_short"
+    },
+    {
+      "movie": "Jackpot",
+      "year": 2006,
+      "videoId": "LFG93iv4_Po",
+      "hitTitle": "Sadhu Kokila and Biradar Performing Magic Show in Public | Comedy Scene | Jackpot Kannada Movie",
+      "score": -30,
+      "reason": "rejected_trailer_like:kannada_signal,title_exactish,trailer_or_short_penalty,duration_short"
+    },
+    {
+      "movie": "Jackpot",
+      "year": 2006,
+      "videoId": "EdhIgOYXuSQ",
+      "hitTitle": "Boy Turns into Girl in Overnight | Comedy Scene | Dhyan | Jackpot Kannada Movie Scene",
+      "score": -30,
+      "reason": "rejected_trailer_like:kannada_signal,title_exactish,trailer_or_short_penalty,duration_short"
+    },
+    {
+      "movie": "Jackpot",
+      "year": 2006,
+      "videoId": "aMkGTOIzl2Q",
+      "hitTitle": "Sudeep New Kannada Movie Jackpot 2016 | New Release Kannada Movie | Latest Kannada Movies 2016",
+      "score": 30,
+      "reason": "rejected_low_score:kannada_signal,title_exactish,duration_short"
+    },
+    {
+      "movie": "Jothe Jotheyali",
+      "year": 2006,
+      "videoId": "6_BUwVuxIFQ",
+      "hitTitle": "Jothe Joteyali | Kannada Full Hd Movie | Nenapirali Prem | Ramya | Darshan | Thoogudeepa Production",
+      "score": -10,
+      "reason": "rejected_title_mismatch:kannada_signal,title_tokens:1/2,duration_short"
+    },
+    {
+      "movie": "Jothe Jotheyali",
+      "year": 2006,
+      "videoId": "HeWSYgsCk00",
+      "hitTitle": "Jothe jotheyalli Full movie Kannada #prem #ramya",
+      "score": 45,
+      "reason": "rejected_title_mismatch:full_movie_phrase,kannada_signal,title_tokens:1/2,trailer_or_short_penalty,duration_60m+"
+    },
+    {
+      "movie": "Jothe Jotheyali",
+      "year": 2006,
+      "videoId": "f3BsnYiMTi8",
+      "hitTitle": "Punya Kane / Jothe Jotheyali / HD Video / Prem / Ramya / SPB",
+      "score": 10,
+      "reason": "rejected_low_score:title_exactish,duration_short"
+    },
+    {
+      "movie": "Jothe Jotheyali",
+      "year": 2006,
+      "videoId": "RtvhA4GQ_l4",
+      "hitTitle": "Summane Summane - Video Song | Jothe Jotheyali | Prem | Ramya | V. Harikrishna | Bombay Jayashree",
+      "score": -50,
+      "reason": "rejected_trailer_like:title_exactish,trailer_or_short_penalty,duration_short"
+    },
+    {
+      "movie": "Jothe Jotheyali",
+      "year": 2006,
+      "videoId": "bTJHgrGZnS4",
+      "hitTitle": "O Gunavantha - Video Song | Jothe Jotheyali | Prem | Ramya | V. Harikrishna | Dinakar Thoogudeepa",
+      "score": -50,
+      "reason": "rejected_trailer_like:title_exactish,trailer_or_short_penalty,duration_short"
+    },
+    {
+      "movie": "Julie",
+      "year": 2006,
+      "videoId": "9fmWwVzzCTs",
+      "hitTitle": "Dava Dava Yedeyalli Video Song | Julie | Ramya | Denomoriya | Rajesh Ramanath",
+      "score": -50,
+      "reason": "rejected_trailer_like:title_exactish,trailer_or_short_penalty,duration_short"
+    },
+    {
+      "movie": "Julie",
+      "year": 2006,
+      "videoId": "_ANnwQk4eN0",
+      "hitTitle": "Julayi Kannada Dubbed Action Comedy Full Length HD Movie | Allu Arjun | Ileana D'Cruz | Sonu Sood",
+      "score": 45,
+      "reason": "rejected_title_mismatch:kannada_signal,duration_60m+"
+    },
+    {
+      "movie": "Julie",
+      "year": 2006,
+      "videoId": "56oAoWayqz0",
+      "hitTitle": "Jimmy Gallu | ಜಿಮ್ಮೀ ಗಲ್ಲು | Kannada Full Movie *ing Vishnuvardhan, Sripriya",
+      "score": 95,
+      "reason": "rejected_title_mismatch:full_movie_phrase,kannada_signal,duration_60m+"
+    },
+    {
+      "movie": "Julie",
+      "year": 2006,
+      "videoId": "rfG-laC8Rxc",
+      "hitTitle": "Nanna Ninna Preethiyalli Video Song | Julie | Ramya | Denomoriya | Rajesh Ramanath | K. Kalyan |",
+      "score": -50,
+      "reason": "rejected_trailer_like:title_exactish,trailer_or_short_penalty,duration_short"
+    },
+    {
+      "movie": "Julie",
+      "year": 2006,
+      "videoId": "GKuCRdiMXfo",
+      "hitTitle": "Kannada Movies Full | Inthi Ninna Preethiya Kannada Full Movie | kannada Movies |Srinagar Kitty,Sonu",
+      "score": 95,
+      "reason": "rejected_title_mismatch:full_movie_phrase,kannada_signal,duration_60m+"
+    }
+  ],
+  "samplesBlocked": [
+    {
+      "movie": "Shishya",
+      "year": 2006,
+      "reason": "nav_failed:Page.goto: net::ERR_NAME_NOT_RESOLVED at https://www.youtube.com/results?search_query=Shishya+2006+Kannada+full+movie\nCall log:\n  - navigating to \"https://www.youtube.com/results?search_query=Shishya+2006+Kannada+full+movie\", waiting until \"domcontentloaded\"\n"
+    },
+    {
+      "movie": "Shri",
+      "year": 2006,
+      "reason": "nav_failed:Page.goto: net::ERR_NAME_NOT_RESOLVED at https://www.youtube.com/results?search_query=Shri+2006+Kannada+full+movie\nCall log:\n  - navigating to \"https://www.youtube.com/results?search_query=Shri+2006+Kannada+full+movie\", waiting until \"domcontentloaded\"\n"
+    },
+    {
+      "movie": "Shubam",
+      "year": 2006,
+      "reason": "nav_failed:Page.goto: net::ERR_NAME_NOT_RESOLVED at https://www.youtube.com/results?search_query=Shubam+2006+Kannada+full+movie\nCall log:\n  - navigating to \"https://www.youtube.com/results?search_query=Shubam+2006+Kannada+full+movie\", waiting until \"domcontentloaded\"\n"
+    },
+    {
+      "movie": "Sirivantha",
+      "year": 2006,
+      "reason": "nav_failed:Page.goto: net::ERR_NAME_NOT_RESOLVED at https://www.youtube.com/results?search_query=Sirivantha+2006+Kannada+full+movie\nCall log:\n  - navigating to \"https://www.youtube.com/results?search_query=Sirivantha+2006+Kannada+full+movie\", waiting until \"domcontentloaded\"\n"
+    },
+    {
+      "movie": "Suntaragaali",
+      "year": 2006,
+      "reason": "nav_failed:Page.goto: net::ERR_NAME_NOT_RESOLVED at https://www.youtube.com/results?search_query=Suntaragaali+2006+Kannada+full+movie\nCall log:\n  - navigating to \"https://www.youtube.com/results?search_query=Suntaragaali+2006+Kannada+full+movie\", waiting until \"domcontentloaded\"\n"
+    },
+    {
+      "movie": "Tananam Tananam",
+      "year": 2006,
+      "reason": "nav_failed:Page.goto: net::ERR_NAME_NOT_RESOLVED at https://www.youtube.com/results?search_query=Tananam+Tananam+2006+Kannada+full+movie\nCall log:\n  - navigating to \"https://www.youtube.com/results?search_query=Tananam+Tananam+2006+Kannada+full+movie\", waiting until \"domcontentloaded\"\n"
+    },
+    {
+      "movie": "Tandege Takka Maga",
+      "year": 2006,
+      "reason": "nav_failed:Page.goto: net::ERR_NAME_NOT_RESOLVED at https://www.youtube.com/results?search_query=Tandege+Takka+Maga+2006+Kannada+full+movie\nCall log:\n  - navigating to \"https://www.youtube.com/results?search_query=Tandege+Takka+Maga+2006+Kannada+full+movie\", waiting until \"domcontentloaded\"\n"
+    },
+    {
+      "movie": "Tenali Rama",
+      "year": 2006,
+      "reason": "nav_failed:Page.goto: net::ERR_NAME_NOT_RESOLVED at https://www.youtube.com/results?search_query=Tenali+Rama+2006+Kannada+full+movie\nCall log:\n  - navigating to \"https://www.youtube.com/results?search_query=Tenali+Rama+2006+Kannada+full+movie\", waiting until \"domcontentloaded\"\n"
+    },
+    {
+      "movie": "Thananam Thananam",
+      "year": 2006,
+      "reason": "nav_failed:Page.goto: net::ERR_NAME_NOT_RESOLVED at https://www.youtube.com/results?search_query=Thananam+Thananam+2006+Kannada+full+movie\nCall log:\n  - navigating to \"https://www.youtube.com/results?search_query=Thananam+Thananam+2006+Kannada+full+movie\", waiting until \"domcontentloaded\"\n"
+    },
+    {
+      "movie": "Thandege Thakka Maga",
+      "year": 2006,
+      "reason": "nav_failed:Page.goto: net::ERR_NAME_NOT_RESOLVED at https://www.youtube.com/results?search_query=Thandege+Thakka+Maga+2006+Kannada+full+movie\nCall log:\n  - navigating to \"https://www.youtube.com/results?search_query=Thandege+Thakka+Maga+2006+Kannada+full+movie\", waiting until \"domcontentloaded\"\n"
+    },
+    {
+      "movie": "Thangigagi",
+      "year": 2006,
+      "reason": "nav_failed:Page.goto: net::ERR_NAME_NOT_RESOLVED at https://www.youtube.com/results?search_query=Thangigagi+2006+Kannada+full+movie\nCall log:\n  - navigating to \"https://www.youtube.com/results?search_query=Thangigagi+2006+Kannada+full+movie\", waiting until \"domcontentloaded\"\n"
+    },
+    {
+      "movie": "Thavarina Siri",
+      "year": 2006,
+      "reason": "nav_failed:Page.goto: net::ERR_NAME_NOT_RESOLVED at https://www.youtube.com/results?search_query=Thavarina+Siri+2006+Kannada+full+movie\nCall log:\n  - navigating to \"https://www.youtube.com/results?search_query=Thavarina+Siri+2006+Kannada+full+movie\", waiting until \"domcontentloaded\"\n"
+    },
+    {
+      "movie": "Thirupathi",
+      "year": 2006,
+      "reason": "nav_failed:Page.goto: net::ERR_NAME_NOT_RESOLVED at https://www.youtube.com/results?search_query=Thirupathi+2006+Kannada+full+movie\nCall log:\n  - navigating to \"https://www.youtube.com/results?search_query=Thirupathi+2006+Kannada+full+movie\", waiting until \"domcontentloaded\"\n"
+    },
+    {
+      "movie": "Thutturi",
+      "year": 2006,
+      "reason": "nav_failed:Page.goto: net::ERR_NAME_NOT_RESOLVED at https://www.youtube.com/results?search_query=Thutturi+2006+Kannada+full+movie\nCall log:\n  - navigating to \"https://www.youtube.com/results?search_query=Thutturi+2006+Kannada+full+movie\", waiting until \"domcontentloaded\"\n"
+    },
+    {
+      "movie": "Tirupathi",
+      "year": 2006,
+      "reason": "nav_failed:Page.goto: net::ERR_NAME_NOT_RESOLVED at https://www.youtube.com/results?search_query=Tirupathi+2006+Kannada+full+movie\nCall log:\n  - navigating to \"https://www.youtube.com/results?search_query=Tirupathi+2006+Kannada+full+movie\", waiting until \"domcontentloaded\"\n"
+    },
+    {
+      "movie": "Tutturi",
+      "year": 2006,
+      "reason": "nav_failed:Page.goto: net::ERR_NAME_NOT_RESOLVED at https://www.youtube.com/results?search_query=Tutturi+2006+Kannada+full+movie\nCall log:\n  - navigating to \"https://www.youtube.com/results?search_query=Tutturi+2006+Kannada+full+movie\", waiting until \"domcontentloaded\"\n"
+    },
+    {
+      "movie": "Uppi Dada M.B.B.S.",
+      "year": 2006,
+      "reason": "nav_failed:Page.goto: net::ERR_NAME_NOT_RESOLVED at https://www.youtube.com/results?search_query=Uppi+Dada+M.B.B.S.+2006+Kannada+full+movie\nCall log:\n  - navigating to \"https://www.youtube.com/results?search_query=Uppi+Dada+M.B.B.S.+2006+Kannada+full+movie\", waiting until \"domcontentloaded\"\n"
+    },
+    {
+      "movie": "Veeru",
+      "year": 2006,
+      "reason": "nav_failed:Page.goto: net::ERR_NAME_NOT_RESOLVED at https://www.youtube.com/results?search_query=Veeru+2006+Kannada+full+movie\nCall log:\n  - navigating to \"https://www.youtube.com/results?search_query=Veeru+2006+Kannada+full+movie\", waiting until \"domcontentloaded\"\n"
+    }
+  ],
+  "errors": []
+}

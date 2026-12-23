@@ -1,0 +1,81 @@
+import { useCallback, useEffect, useState } from 'react';
+import { Outlet, useLocation } from 'react-router-dom';
+import { InstallPrompt } from '../common/InstallPrompt.tsx';
+import { SearchOverlay } from '../search/SearchOverlay.tsx';
+import { LoginModal } from '../auth/LoginModal.tsx';
+import { Footer } from './Footer.tsx';
+import { Header } from './Header.tsx';
+import { MobileNavigation } from './MobileNavigation.tsx';
+import { useAuthStore } from '../../stores/authStore.ts';
+
+function isTypingTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) {
+    return false;
+  }
+  return (
+    target.isContentEditable ||
+    target instanceof HTMLInputElement ||
+    target instanceof HTMLTextAreaElement ||
+    target instanceof HTMLSelectElement
+  );
+}
+
+export function AppShell() {
+  const [searchOpen, setSearchOpen] = useState(false);
+  const { pathname } = useLocation();
+  const hydrate = useAuthStore((s) => s.hydrate);
+
+  useEffect(() => {
+    hydrate();
+  }, [hydrate]);
+
+  const openSearch = useCallback(() => {
+    setSearchOpen(true);
+  }, []);
+  const closeSearch = useCallback(() => {
+    setSearchOpen(false);
+  }, []);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [pathname]);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === '/' && !isTypingTarget(event.target)) {
+        event.preventDefault();
+        setSearchOpen(true);
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, []);
+
+  return (
+    <div className="flex min-h-dvh flex-col">
+      <a
+        href="#main"
+        className="sr-only font-kannada focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-70 focus:rounded-full focus:bg-accent focus:px-5 focus:py-2.5 focus:text-sm focus:text-[#0a0a0a]"
+      >
+        Skip to main content
+      </a>
+
+      <Header onOpenSearch={openSearch} />
+
+      <main id="main" className="flex-1">
+        <Outlet context={{ openSearch }} />
+      </main>
+
+      {/* Extra bottom space clears the fixed mobile nav (md:hidden) */}
+      <div className="pb-24 md:pb-0">
+        <Footer />
+      </div>
+      <MobileNavigation />
+      <InstallPrompt />
+      <SearchOverlay open={searchOpen} onClose={closeSearch} />
+      <LoginModal />
+    </div>
+  );
+}

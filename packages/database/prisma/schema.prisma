@@ -1,0 +1,1672 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum MovieStatus {
+  ANNOUNCED
+  PRE_PRODUCTION
+  SHOOTING
+  SHOOTING_COMPLETED
+  POST_PRODUCTION
+  READY
+  RELEASED
+  THEATRICAL
+  OTT
+  COMPLETED
+}
+
+enum PersonProfession {
+  ACTOR
+  ACTRESS
+  DIRECTOR
+  WRITER
+  PRODUCER
+  CINEMATOGRAPHER
+  EDITOR
+  MUSIC_DIRECTOR
+  SOUND_DESIGNER
+  PRODUCTION_DESIGNER
+  COSTUME_DESIGNER
+  MAKEUP_ARTIST
+  VFX
+  STUNT_COORDINATOR
+  CHOREOGRAPHER
+  OTHER_TECHNICIAN
+}
+
+enum NewsCategory {
+  LATEST
+  CASTING
+  SHOOTING
+  PRODUCTION
+  RELEASES
+  OTT
+  THEATRE
+  INTERVIEWS
+  EVENTS
+  INDUSTRY
+}
+
+enum GalleryCategory {
+  MOVIES
+  ACTORS
+  ACTRESSES
+  DIRECTORS
+  BEHIND_THE_SCENES
+  EVENTS
+  POSTERS
+  ARCHIVE
+}
+
+enum CalendarEventType {
+  RELEASE
+  TEASER
+  TRAILER
+  AUDIO_LAUNCH
+  FIRST_LOOK
+  EVENT
+  AWARD
+  INDUSTRY
+}
+
+enum SourceType {
+  NEWS
+  OFFICIAL
+  PRODUCTION
+  YOUTUBE
+  SOCIAL
+  DATABASE
+  PRESS
+  // Intelligence agent hierarchy
+  OFFICIAL_PRODUCTION
+  OFFICIAL_MOVIE
+  OFFICIAL_SOCIAL
+  OFFICIAL_PERSON
+  OFFICIAL_DISTRIBUTOR
+  OFFICIAL_EXHIBITOR
+  KFCC
+  KARNATAKA_CHALANACHITRA_ACADEMY
+  BIFFES
+  GOVERNMENT
+  CBFC
+  NEWS_PUBLICATION
+  STRUCTURED_DATABASE
+  DISCOVERY_ONLY
+  OFFICIAL_THEATRE
+  BOOKING_PLATFORM
+  SEARCH_ENGINE
+  COMMUNITY
+}
+
+enum FilmIndustry {
+  KANNADA_CINEMA
+  OTHER_INDIAN
+  INTERNATIONAL
+  UNKNOWN
+}
+
+enum VerificationStatus {
+  CONFIRMED
+  REPORTED
+  UNVERIFIED
+  CONFLICTED
+  UNKNOWN
+}
+
+/// Public catalogue visibility gate (agent creates → PENDING_REVIEW until admin approve).
+enum MoviePublicationStatus {
+  PUBLIC
+  PENDING_REVIEW
+  REJECTED
+}
+
+enum FilmCandidateStatus {
+  DISCOVERED
+  IDENTITY_CHECK
+  VERIFICATION
+  VERIFIED
+  REJECTED
+  DUPLICATE
+  CONFLICTED
+}
+
+enum IntelligenceEventType {
+  ANNOUNCED
+  TITLE_REVEALED
+  CAST_ANNOUNCED
+  CREW_ANNOUNCED
+  PRE_PRODUCTION_STARTED
+  SHOOTING_STARTED
+  SHOOTING_PROGRESS
+  SHOOTING_COMPLETED
+  FIRST_LOOK
+  POSTER_RELEASED
+  TEASER_RELEASED
+  TRAILER_RELEASED
+  AUDIO_LAUNCH
+  CENSOR_CERTIFICATE
+  RELEASE_DATE_ANNOUNCED
+  RELEASE_DATE_CHANGED
+  THEATRICAL_RELEASE
+  OTT_ANNOUNCEMENT
+  OTT_RELEASE
+  FESTIVAL_SELECTION
+  AWARD
+  OTHER
+}
+
+enum AIUpdateStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CONFLICTED
+  EXPIRED
+}
+
+enum ConflictStatus {
+  OPEN
+  UNDER_REVIEW
+  RESOLVED
+  DISMISSED
+}
+
+enum ChangeRecordStatus {
+  DETECTED
+  PROPOSED
+  APPLIED
+  REJECTED
+  SUPERSEDED
+}
+
+enum AgentRunType {
+  MONTHLY_FILM_INTELLIGENCE_RUN
+  RUN_CURRENT_MONTH
+  RUN_SPECIFIC_MONTH
+  RUN_SPECIFIC_YEAR
+  RUN_SPECIFIC_MOVIE
+  REVERIFY_MOVIE
+  DAILY_RELEASE_DISCOVERY
+  DAILY_RELEASE_VERIFICATION
+  DAILY_THEATRE_VERIFICATION
+  DAILY_RECONCILIATION
+  // legacy aliases (keep for DB compatibility)
+  DAILY_RELEASE_RUN
+  DAILY_THEATRE_VERIFY
+  // Social identity intelligence
+  SOCIAL_DISCOVERY
+  SOCIAL_ACCOUNT_VALIDATION
+  SOCIAL_EVIDENCE_COLLECTION
+  SOCIAL_IDENTITY_RESOLUTION
+  SOCIAL_VERIFICATION
+  SOCIAL_ACCOUNT_HEALTH
+  SOCIAL_HANDLE_CHANGE_DETECTION
+  SOCIAL_REVIEW_NOTIFICATION
+}
+
+enum SocialPlatform {
+  INSTAGRAM
+  FACEBOOK
+  YOUTUBE
+  X
+  THREADS
+  WEBSITE
+}
+
+enum SocialAccountType {
+  PERSONAL
+  PROFESSIONAL
+  PRODUCTION
+  OFFICIAL_MOVIE
+  OTHER
+}
+
+enum SocialVerificationStatus {
+  VERIFIED_OFFICIAL
+  LIKELY_OFFICIAL
+  NEEDS_REVIEW
+  UNVERIFIED
+  REJECTED
+  INACTIVE
+}
+
+enum SocialEvidenceType {
+  OFFICIAL_WEBSITE_LINK
+  PERSON_CLAIM
+  OFFICIAL_PRODUCTION_HOUSE_LINK
+  OFFICIAL_MOVIE_ACCOUNT_LINK
+  OFFICIAL_DISTRIBUTOR_LINK
+  OFFICIAL_INDUSTRY_ORGANIZATION_LINK
+  CROSS_PLATFORM_REFERENCE
+  VERIFIED_PLATFORM_ACCOUNT
+  IDENTITY_MATCH
+  BIO_MATCH
+  PHOTO_MATCH
+  FILMOGRAPHY_MATCH
+  CONTACT_LINK
+  MEDIA_PUBLICATION_REFERENCE
+  SEARCH_DISCOVERY
+  FAN_PAGE_REFERENCE
+  STRUCTURED_DATABASE_REFERENCE
+  OTHER
+}
+
+enum SocialEvidenceSourceType {
+  PRIMARY
+  OFFICIAL
+  INDUSTRY
+  NEWS
+  STRUCTURED_DATABASE
+  SEARCH
+  COMMUNITY
+}
+
+enum ProfileClaimStatus {
+  PENDING
+  IDENTITY_VERIFICATION
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+  EXPIRED
+}
+
+enum TheatricalStatus {
+  UPCOMING
+  RELEASED_TODAY
+  RUNNING
+  NO_LONGER_RUNNING
+  UNKNOWN
+}
+
+enum OttStatus {
+  NOT_ANNOUNCED
+  ANNOUNCED
+  AVAILABLE
+}
+
+enum DailyReleaseCandidateStatus {
+  DISCOVERED
+  VERIFYING
+  CONFIRMED
+  CONFLICTED
+  REJECTED
+  PENDING_VERIFICATION
+}
+
+enum ShowAvailabilityStatus {
+  AVAILABLE
+  SOLD_OUT
+  NO_SHOWS
+  UNKNOWN
+  COMPLETED
+}
+
+enum TheatreVenueStatus {
+  ACTIVE
+  INACTIVE
+  UNKNOWN
+}
+
+enum AgentRunStatus {
+  RUNNING
+  COMPLETED
+  PARTIAL
+  FAILED
+}
+
+enum VideoType {
+  TEASER
+  TRAILER
+  SONG
+  INTERVIEW
+  OTHER
+  FULL_MOVIE
+}
+
+enum VideoReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum AdminRole {
+  ADMIN
+  EDITOR
+}
+
+enum ScriptType {
+  SCREENPLAY
+  DIALOGUE
+  TREATMENT
+  SYNOPSIS
+  OTHER
+}
+
+model Movie {
+  id              String      @id @default(uuid())
+  slug            String      @unique
+  tmdbId          Int?        @unique
+  imdbId          String?
+  titleEn         String
+  titleKn         String?
+  synopsisEn      String?     @db.Text
+  synopsisKn      String?     @db.Text
+  posterUrl       String?
+  backdropUrl     String?
+  status          MovieStatus @default(ANNOUNCED)
+  theatricalStatus TheatricalStatus @default(UNKNOWN)
+  ottStatus       OttStatus   @default(NOT_ANNOUNCED)
+  certification   String?
+  runtimeMinutes  Int?
+  releaseDate     DateTime?
+  verifiedReleaseDate DateTime?
+  expectedRelease DateTime?
+  theatricalReleaseVerified Boolean @default(false)
+  language        String      @default("kn")
+  industry        FilmIndustry @default(UNKNOWN)
+  year            Int?
+  rating          Float?
+  officialWebsite String?
+  verificationStatus VerificationStatus @default(UNKNOWN)
+  confidenceScore Float?
+  isDemo          Boolean     @default(true)
+  /// PUBLIC = visible on public catalogue; agent creates use PENDING_REVIEW.
+  publicationStatus MoviePublicationStatus @default(PUBLIC)
+  featured        Boolean     @default(false)
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  genres              MovieGenre[]
+  cast                MovieCast[]
+  crew                MovieCrew[]
+  productionCompanies MovieProductionCompany[]
+  news                NewsArticle[]            @relation("MovieNews")
+  galleryImages       GalleryImage[]
+  calendarEvents      CalendarEvent[]
+  movieEvents         MovieEvent[]
+  videos              Video[]
+  scripts             Script[]
+  posters             MoviePoster[]
+  timeline            ProductionTimelineItem[]
+  intelligenceEvents  IntelligenceMovieEvent[]
+  filmCandidates      FilmCandidate[]
+  dailyReleaseCandidates DailyReleaseCandidate[]
+  theatreShows        TheatreShow[]
+
+  @@index([status])
+  @@index([releaseDate])
+  @@index([verifiedReleaseDate])
+  @@index([featured])
+  @@index([industry])
+  @@index([verificationStatus])
+  @@index([theatricalStatus])
+  @@index([language])
+  @@index([publicationStatus])
+}
+
+model MoviePoster {
+  id        String   @id @default(uuid())
+  movieId   String
+  url       String
+  label     String?
+  sortOrder Int      @default(0)
+  isPrimary Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  movie Movie @relation(fields: [movieId], references: [id], onDelete: Cascade)
+
+  @@index([movieId])
+  @@index([movieId, isPrimary])
+}
+
+model Genre {
+  id     String       @id @default(uuid())
+  slug   String       @unique
+  nameEn String
+  nameKn String?
+  movies MovieGenre[]
+}
+
+model MovieGenre {
+  movieId String
+  genreId String
+  movie   Movie @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  genre   Genre @relation(fields: [genreId], references: [id], onDelete: Cascade)
+
+  @@id([movieId, genreId])
+}
+
+model Person {
+  id            String   @id @default(uuid())
+  slug          String   @unique
+  tmdbId        Int?     @unique
+  nameEn        String
+  nameKn        String?
+  bioEn         String?  @db.Text
+  bioKn         String?  @db.Text
+  portraitUrl   String?
+  /// Public profile URLs (evidence / deep links — never scraped behind login)
+  wikipediaUrl  String?
+  instagramUrl  String?
+  twitterUrl    String?
+  imdbUrl       String?
+  portraitSource String? // tmdb | wikidata | wikipedia | google_cse | social_cse
+  portraitAt    DateTime?
+  featured      Boolean  @default(false)
+  isDemo        Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  roles         PersonRole[]
+  castCredits   MovieCast[]
+  crewCredits   MovieCrew[]
+  news          NewsArticlePerson[]
+  galleryImages GalleryImagePerson[]
+  interviews    Video[]              @relation("PersonInterviews")
+  aliases       EntityAlias[]
+  socialAccounts PersonSocialAccount[]
+  profileClaims  ProfileClaim[]
+
+  @@index([featured])
+}
+
+model PersonRole {
+  id         String           @id @default(uuid())
+  personId   String
+  profession PersonProfession
+  isPrimary  Boolean          @default(false)
+  person     Person           @relation(fields: [personId], references: [id], onDelete: Cascade)
+
+  @@unique([personId, profession])
+  @@index([profession])
+}
+
+model MovieCast {
+  id        String  @id @default(uuid())
+  movieId   String
+  personId  String
+  character String?
+  billing   Int     @default(0)
+  movie     Movie   @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  person    Person  @relation(fields: [personId], references: [id], onDelete: Restrict)
+
+  @@index([movieId])
+  @@index([personId])
+}
+
+model MovieCrew {
+  id       String           @id @default(uuid())
+  movieId  String
+  personId String
+  role     PersonProfession
+  credit   String?
+  movie    Movie            @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  person   Person           @relation(fields: [personId], references: [id], onDelete: Restrict)
+
+  @@index([movieId])
+  @@index([personId])
+}
+
+model ProductionCompany {
+  id        String                    @id @default(uuid())
+  slug      String                    @unique
+  nameEn    String
+  nameKn    String?
+  logoUrl   String?
+  movies    MovieProductionCompany[]
+  createdAt DateTime                  @default(now())
+  updatedAt DateTime                  @updatedAt
+}
+
+model MovieProductionCompany {
+  movieId   String
+  companyId String
+  movie     Movie             @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  company   ProductionCompany @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@id([movieId, companyId])
+}
+
+model Source {
+  id               String     @id @default(uuid())
+  name             String
+  url              String?
+  type             SourceType @default(NEWS)
+  priority         Int        @default(5)
+  reliability      Float      @default(0.5)
+  reliabilityScore Float      @default(0.5)
+  official         Boolean    @default(false)
+  verified         Boolean    @default(false)
+  language         String?
+  enabled          Boolean    @default(true)
+  active           Boolean    @default(true)
+  crawlAllowed     Boolean    @default(false)
+  robotsCheckedAt  DateTime?
+  lastCheckedAt    DateTime?
+  lastSuccessAt    DateTime?
+  lastFailureAt    DateTime?
+  lastFailureMsg   String?
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
+
+  newsArticles   NewsArticle[]
+  aliases        SourceAlias[]
+  rateLimit      SourceRateLimit?
+  filmCandidates FilmCandidate[]
+  evidence       Evidence[]
+  changeRecords  ChangeRecord[]
+  conflicts      Conflict[]
+  intelligenceEvents IntelligenceMovieEvent[]
+  theatreShows   TheatreShow[]
+  dailyReleaseCandidates DailyReleaseCandidate[]
+
+  @@index([type])
+  @@index([active])
+  @@index([priority])
+}
+
+model NewsArticle {
+  id           String       @id @default(uuid())
+  slug         String       @unique
+  headlineEn   String
+  headlineKn   String?
+  summaryEn    String?      @db.Text
+  summaryKn    String?      @db.Text
+  bodyEn       String?      @db.Text
+  bodyKn       String?      @db.Text
+  imageUrl     String?
+  category     NewsCategory @default(LATEST)
+  publishedAt  DateTime
+  sourceId     String?
+  sourceUrl    String?
+  movieId      String?
+  featured     Boolean      @default(false)
+  isDemo       Boolean      @default(true)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  source  Source?             @relation(fields: [sourceId], references: [id], onDelete: SetNull)
+  movie   Movie?              @relation("MovieNews", fields: [movieId], references: [id], onDelete: SetNull)
+  people  NewsArticlePerson[]
+
+  @@index([category])
+  @@index([publishedAt])
+  @@index([movieId])
+}
+
+model NewsArticlePerson {
+  newsId   String
+  personId String
+  news     NewsArticle @relation(fields: [newsId], references: [id], onDelete: Cascade)
+  person   Person      @relation(fields: [personId], references: [id], onDelete: Cascade)
+
+  @@id([newsId, personId])
+}
+
+model Gallery {
+  id          String          @id @default(uuid())
+  slug        String          @unique
+  titleEn     String
+  titleKn     String?
+  description String?         @db.Text
+  category    GalleryCategory @default(MOVIES)
+  coverUrl    String?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  images      GalleryImage[]
+
+  @@index([category])
+}
+
+model GalleryImage {
+  id            String               @id @default(uuid())
+  galleryId     String?
+  movieId       String?
+  src           String
+  thumbUrl      String?
+  altEn         String?
+  altKn         String?
+  captionEn     String?
+  captionKn     String?
+  credit        String?
+  category      GalleryCategory      @default(MOVIES)
+  sortOrder     Int                  @default(0)
+  width         Int?
+  height        Int?
+  createdAt     DateTime             @default(now())
+  gallery       Gallery?             @relation(fields: [galleryId], references: [id], onDelete: SetNull)
+  movie         Movie?               @relation(fields: [movieId], references: [id], onDelete: SetNull)
+  people        GalleryImagePerson[]
+
+  @@index([galleryId])
+  @@index([movieId])
+  @@index([category])
+}
+
+model GalleryImagePerson {
+  imageId  String
+  personId String
+  image    GalleryImage @relation(fields: [imageId], references: [id], onDelete: Cascade)
+  person   Person       @relation(fields: [personId], references: [id], onDelete: Cascade)
+
+  @@id([imageId, personId])
+}
+
+model CalendarEvent {
+  id          String            @id @default(uuid())
+  titleEn     String
+  titleKn     String?
+  date        DateTime
+  eventType   CalendarEventType
+  movieId     String?
+  description String?
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  movie       Movie?            @relation(fields: [movieId], references: [id], onDelete: SetNull)
+
+  @@index([date])
+  @@index([eventType])
+}
+
+model MovieEvent {
+  id        String   @id @default(uuid())
+  movieId   String
+  labelEn   String
+  labelKn   String?
+  occurredAt DateTime?
+  note      String?
+  movie     Movie    @relation(fields: [movieId], references: [id], onDelete: Cascade)
+
+  @@index([movieId])
+}
+
+model ProductionTimelineItem {
+  id        String      @id @default(uuid())
+  movieId   String
+  status    MovieStatus
+  completed Boolean     @default(false)
+  occurredAt DateTime?
+  sortOrder Int         @default(0)
+  movie     Movie       @relation(fields: [movieId], references: [id], onDelete: Cascade)
+
+  @@index([movieId])
+}
+
+model Video {
+  id              String             @id @default(uuid())
+  titleEn         String
+  titleKn         String?
+  type            VideoType          @default(TRAILER)
+  thumbnailUrl    String?
+  url             String
+  movieId         String?
+  personId        String?
+  reviewStatus    VideoReviewStatus  @default(APPROVED)
+  channelTitle    String?
+  durationSeconds Int?
+  discoveredAt    DateTime?
+  reviewedAt      DateTime?
+  reviewNote      String?
+  createdAt       DateTime           @default(now())
+  movie           Movie?             @relation(fields: [movieId], references: [id], onDelete: SetNull)
+  person          Person?            @relation("PersonInterviews", fields: [personId], references: [id], onDelete: SetNull)
+
+  @@index([movieId])
+  @@index([personId])
+  @@index([movieId, type, reviewStatus])
+}
+
+model Script {
+  id          String     @id @default(uuid())
+  slug        String     @unique
+  titleEn     String
+  titleKn     String?
+  summaryEn   String?    @db.Text
+  summaryKn   String?    @db.Text
+  pdfUrl      String
+  type        ScriptType @default(SCREENPLAY)
+  language    String     @default("kn")
+  pageCount   Int?
+  year        Int?
+  writers     String?
+  movieId     String?
+  featured    Boolean    @default(false)
+  isDemo      Boolean    @default(true)
+  publishedAt DateTime   @default(now())
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  movie Movie? @relation(fields: [movieId], references: [id], onDelete: SetNull)
+
+  @@index([type])
+  @@index([movieId])
+  @@index([publishedAt])
+  @@index([featured])
+}
+
+/// Admin CMS accounts — no public signup; seeded / env-created only
+model AdminUser {
+  id           String    @id @default(uuid())
+  username     String    @unique
+  email        String    @unique
+  displayName  String
+  role         AdminRole @default(ADMIN)
+  passwordHash String
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  reviewedUpdates        AIUpdate[]                  @relation("UpdateReviewer")
+  notificationReads      NotificationRead[]
+  agentConfigurations    AgentConfiguration[]        @relation("AgentConfigUpdater")
+  agentConfigurationAudits AgentConfigurationAudit[] @relation("AgentConfigAuditor")
+}
+
+// ─── Cinema Intelligence Agent ─────────────────────────────────────────────
+
+model SourceAlias {
+  id       String @id @default(uuid())
+  sourceId String
+  alias    String
+  source   Source @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+
+  @@unique([sourceId, alias])
+  @@index([alias])
+}
+
+model SourceRateLimit {
+  id                String @id @default(uuid())
+  sourceId          String @unique
+  requestsPerMinute Int    @default(10)
+  requestsPerHour   Int    @default(100)
+  requestsPerDay    Int    @default(1000)
+  source            Source @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+}
+
+model Distributor {
+  id        String   @id @default(uuid())
+  slug      String   @unique
+  nameEn    String
+  nameKn    String?
+  website   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model FilmCandidate {
+  id                String              @id @default(uuid())
+  title             String
+  alternateTitles   String[]            @default([])
+  discoveredAt      DateTime            @default(now())
+  discoverySourceId String?
+  discoveryUrl      String?
+  targetMonth       Int
+  targetYear        Int
+  status            FilmCandidateStatus @default(DISCOVERED)
+  tmdbId            Int?
+  imdbId            String?
+  movieId           String?
+  rejectionReason   String?
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  discoverySource Source? @relation(fields: [discoverySourceId], references: [id], onDelete: SetNull)
+  movie           Movie?  @relation(fields: [movieId], references: [id], onDelete: SetNull)
+  agentRunId      String?
+  agentRun        AgentRun? @relation(fields: [agentRunId], references: [id], onDelete: SetNull)
+
+  @@index([status])
+  @@index([targetYear, targetMonth])
+  @@index([tmdbId])
+  @@index([movieId])
+}
+
+model EntityAlias {
+  id         String  @id @default(uuid())
+  entityType String
+  entityId   String
+  alias      String
+  language   String?
+  sourceId   String?
+  personId   String?
+  createdAt  DateTime @default(now())
+
+  person Person? @relation(fields: [personId], references: [id], onDelete: Cascade)
+
+  @@unique([entityType, entityId, alias])
+  @@index([alias])
+  @@index([entityType, entityId])
+  @@index([personId])
+}
+
+model IntelligenceMovieEvent {
+  id                 String                 @id @default(uuid())
+  movieId            String
+  type               IntelligenceEventType
+  eventDate          DateTime?
+  title              String
+  descriptionKn      String?                @db.Text
+  descriptionEn      String?                @db.Text
+  sourceId           String?
+  sourceUrl          String?
+  confidenceScore    Float?
+  verificationStatus VerificationStatus     @default(UNVERIFIED)
+  detectedAt         DateTime               @default(now())
+  createdAt          DateTime               @default(now())
+
+  movie  Movie   @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  source Source? @relation(fields: [sourceId], references: [id], onDelete: SetNull)
+
+  @@unique([movieId, type, sourceUrl])
+  @@index([movieId])
+  @@index([eventDate])
+  @@index([type])
+}
+
+model Evidence {
+  id                 String             @id @default(uuid())
+  entityType         String
+  entityId           String
+  fieldName          String
+  oldValue           String?            @db.Text
+  proposedValue      String?            @db.Text
+  sourceId           String?
+  sourceUrl          String?
+  sourcePublishedAt  DateTime?
+  retrievedAt        DateTime           @default(now())
+  evidenceText       String?            @db.Text
+  evidenceHash       String?
+  sourcePriority     Int?
+  confidenceScore    Float?
+  verificationStatus VerificationStatus @default(UNVERIFIED)
+  createdAt          DateTime           @default(now())
+
+  source   Source?    @relation(fields: [sourceId], references: [id], onDelete: SetNull)
+  aiUpdate AIUpdate[]
+
+  @@index([entityType, entityId])
+  @@index([fieldName])
+  @@index([evidenceHash])
+}
+
+model ChangeRecord {
+  id             String             @id @default(uuid())
+  entityType     String
+  entityId       String
+  field          String
+  oldValue       String?            @db.Text
+  newValue       String?            @db.Text
+  detectedAt     DateTime           @default(now())
+  sourceId       String?
+  confidenceScore Float?
+  status         ChangeRecordStatus @default(DETECTED)
+  agentRunId     String?
+
+  source   Source?   @relation(fields: [sourceId], references: [id], onDelete: SetNull)
+  agentRun AgentRun? @relation(fields: [agentRunId], references: [id], onDelete: SetNull)
+
+  @@index([entityType, entityId])
+  @@index([status])
+  @@index([detectedAt])
+}
+
+model Conflict {
+  id         String         @id @default(uuid())
+  entityType String
+  entityId   String
+  field      String
+  values     Json
+  sources    Json
+  severity   String         @default("MEDIUM")
+  status     ConflictStatus @default(OPEN)
+  detectedAt DateTime       @default(now())
+  resolvedAt DateTime?
+  resolution String?        @db.Text
+  agentRunId String?
+  sourceId   String?
+
+  source   Source?   @relation(fields: [sourceId], references: [id], onDelete: SetNull)
+  agentRun AgentRun? @relation(fields: [agentRunId], references: [id], onDelete: SetNull)
+
+  @@index([status])
+  @@index([entityType, entityId])
+}
+
+model AIUpdate {
+  id              String         @id @default(uuid())
+  entityType      String
+  entityId        String
+  field           String
+  currentValue    String?        @db.Text
+  proposedValue   String?        @db.Text
+  reason          String?        @db.Text
+  confidenceScore Float?
+  status          AIUpdateStatus @default(PENDING)
+  reviewedById    String?
+  reviewedAt      DateTime?
+  createdAt       DateTime       @default(now())
+  agentRunId      String?
+
+  reviewedBy AdminUser? @relation("UpdateReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  agentRun   AgentRun?  @relation(fields: [agentRunId], references: [id], onDelete: SetNull)
+  evidence   Evidence[]
+
+  @@index([status])
+  @@index([entityType, entityId])
+  @@index([createdAt])
+}
+
+model AgentRun {
+  id                String         @id @default(uuid())
+  runType           AgentRunType   @default(MONTHLY_FILM_INTELLIGENCE_RUN)
+  targetMonth       Int
+  targetYear        Int
+  startedAt         DateTime       @default(now())
+  completedAt       DateTime?
+  sourcesChecked    Int            @default(0)
+  candidatesFound   Int            @default(0)
+  moviesCreated     Int            @default(0)
+  moviesUpdated     Int            @default(0)
+  changesDetected   Int            @default(0)
+  conflictsDetected Int            @default(0)
+  updatesProposed   Int            @default(0)
+  updatesAutoApproved Int          @default(0)
+  errorCount        Int            @default(0)
+  status            AgentRunStatus @default(RUNNING)
+  reportJson        Json?
+  reportMarkdown    String?        @db.Text
+  errors            Json?
+  movieId           String?
+
+  candidates    FilmCandidate[]
+  changeRecords ChangeRecord[]
+  conflicts     Conflict[]
+  updates       AIUpdate[]
+  dailyReleaseCandidates DailyReleaseCandidate[]
+  dailyReports  DailyAgentReport[]
+
+  @@index([targetYear, targetMonth])
+  @@index([status])
+  @@index([startedAt])
+  @@index([runType])
+}
+
+model FetchedResource {
+  id           String   @id @default(uuid())
+  url          String   @unique
+  contentHash  String?
+  etag         String?
+  lastModified String?
+  fetchedAt    DateTime @default(now())
+  statusCode   Int?
+  skipped      Boolean  @default(false)
+
+  @@index([contentHash])
+  @@index([fetchedAt])
+}
+
+model IntelligenceConfig {
+  id    String @id @default(uuid())
+  key   String @unique
+  value Json
+  updatedAt DateTime @updatedAt
+}
+
+// ─── Daily Release & Theatre Intelligence ──────────────────────────────────
+
+model City {
+  id        String   @id @default(uuid())
+  slug      String   @unique
+  nameEn    String
+  nameKn    String?
+  state     String   @default("Karnataka")
+  active    Boolean  @default(true)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  theatres  Theatre[]
+
+  @@index([active])
+  @@index([sortOrder])
+}
+
+model Theatre {
+  id        String             @id @default(uuid())
+  name      String
+  slug      String             @unique
+  cityId    String?
+  city      String
+  district  String?
+  state     String             @default("Karnataka")
+  address   String?
+  latitude  Float?
+  longitude Float?
+  operator  String?
+  website   String?
+  status    TheatreVenueStatus @default(ACTIVE)
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+
+  cityRef City?         @relation(fields: [cityId], references: [id], onDelete: SetNull)
+  shows   TheatreShow[]
+
+  @@index([city])
+  @@index([status])
+  @@index([cityId])
+}
+
+model TheatreShow {
+  id                 String                 @id @default(uuid())
+  movieId            String
+  theatreId          String
+  showDate           DateTime               @db.Date
+  showTime           String
+  screen             String?
+  language           String?                @default("kn")
+  format             String?
+  bookingUrl         String?
+  sourceId           String?
+  sourceUrl          String?
+  availabilityStatus ShowAvailabilityStatus @default(UNKNOWN)
+  retrievedAt        DateTime               @default(now())
+  createdAt          DateTime               @default(now())
+  updatedAt          DateTime               @updatedAt
+
+  movie   Movie    @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  theatre Theatre  @relation(fields: [theatreId], references: [id], onDelete: Cascade)
+  source  Source?  @relation(fields: [sourceId], references: [id], onDelete: SetNull)
+
+  @@unique([movieId, theatreId, showDate, showTime])
+  @@index([movieId, showDate])
+  @@index([theatreId, showDate])
+  @@index([showDate])
+  @@index([availabilityStatus])
+}
+
+model DailyReleaseCandidate {
+  id                 String                      @id @default(uuid())
+  movieId            String?
+  title              String
+  targetDate         DateTime                    @db.Date
+  discoveredDate     DateTime                    @default(now())
+  discoverySourceId  String?
+  discoveryUrl       String?
+  releaseDate        DateTime?                   @db.Date
+  originalLanguage   String?
+  confidenceScore    Float?
+  verificationStatus DailyReleaseCandidateStatus @default(DISCOVERED)
+  tmdbId             Int?
+  agentRunId         String?
+  rejectionReason    String?
+  createdAt          DateTime                    @default(now())
+  updatedAt          DateTime                    @updatedAt
+
+  movie           Movie?    @relation(fields: [movieId], references: [id], onDelete: SetNull)
+  discoverySource Source?   @relation(fields: [discoverySourceId], references: [id], onDelete: SetNull)
+  agentRun        AgentRun? @relation(fields: [agentRunId], references: [id], onDelete: SetNull)
+
+  @@index([targetDate])
+  @@index([verificationStatus])
+  @@index([movieId])
+  @@index([tmdbId])
+}
+
+model DailyAgentReport {
+  id                  String   @id @default(uuid())
+  reportDate          DateTime @db.Date
+  newKannadaReleases  Int      @default(0)
+  runningToday        Int      @default(0)
+  upcomingReleases    Int      @default(0)
+  releaseDateChanges  Int      @default(0)
+  newTheatreListings  Int      @default(0)
+  moviesNoLongerFound Int      @default(0)
+  conflicts           Int      @default(0)
+  pendingReview       Int      @default(0)
+  reportJson          Json?
+  reportMarkdown      String?  @db.Text
+  agentRunId          String?
+  createdAt           DateTime @default(now())
+
+  agentRun AgentRun? @relation(fields: [agentRunId], references: [id], onDelete: SetNull)
+
+  @@unique([reportDate])
+  @@index([reportDate])
+}
+
+// ─── Social Identity Intelligence ──────────────────────────────────────────
+
+model PersonSocialAccount {
+  id                 String                    @id @default(uuid())
+  personId           String
+  person             Person                    @relation(fields: [personId], references: [id], onDelete: Cascade)
+  platform           SocialPlatform
+  handle             String?
+  profileUrl         String
+  platformUserId     String?
+  accountType        SocialAccountType         @default(PERSONAL)
+  verificationStatus SocialVerificationStatus  @default(UNVERIFIED)
+  confidenceScore    Decimal?                  @db.Decimal(5, 2)
+  displayName        String?
+  bio                String?                   @db.Text
+  profileImageUrl    String?
+  followersCount     BigInt?
+  followingCount     BigInt?
+  isPrivate          Boolean                   @default(false)
+  isActive           Boolean                   @default(true)
+  /// Editors may publish LIKELY_OFFICIAL publicly; VERIFIED_OFFICIAL always public when active
+  publicDisplayApproved Boolean                @default(false)
+  discoveredAt       DateTime                  @default(now())
+  lastVerifiedAt     DateTime?
+  lastCheckedAt      DateTime?
+  createdAt          DateTime                  @default(now())
+  updatedAt          DateTime                  @updatedAt
+
+  evidence             SocialAccountEvidence[]
+  verificationHistory  SocialAccountVerificationHistory[]
+  handleHistory        SocialAccountHandleHistory[]
+
+  @@unique([platform, profileUrl])
+  @@unique([platform, platformUserId])
+  @@index([personId])
+  @@index([platform])
+  @@index([verificationStatus])
+}
+
+model SocialAccountEvidence {
+  id                  String                   @id @default(uuid())
+  socialAccountId     String
+  socialAccount       PersonSocialAccount      @relation(fields: [socialAccountId], references: [id], onDelete: Cascade)
+  evidenceType        SocialEvidenceType
+  sourceType          SocialEvidenceSourceType
+  sourceUrl           String?
+  sourceName          String?
+  evidenceDescription String                   @db.Text
+  evidenceStrength    Decimal                  @db.Decimal(5, 2)
+  discoveredAt        DateTime                 @default(now())
+  verifiedAt          DateTime?
+  createdAt           DateTime                 @default(now())
+
+  @@index([socialAccountId])
+  @@index([evidenceType])
+}
+
+model SocialAccountVerificationHistory {
+  id              String                    @id @default(uuid())
+  socialAccountId String
+  socialAccount   PersonSocialAccount       @relation(fields: [socialAccountId], references: [id], onDelete: Cascade)
+  previousStatus  SocialVerificationStatus?
+  newStatus       SocialVerificationStatus
+  previousScore   Decimal?                  @db.Decimal(5, 2)
+  newScore        Decimal?                  @db.Decimal(5, 2)
+  reason          String                    @db.Text
+  reviewedBy      String?
+  reviewedAt      DateTime?
+  createdAt       DateTime                  @default(now())
+
+  @@index([socialAccountId])
+  @@index([createdAt])
+}
+
+model SocialAccountHandleHistory {
+  id              String              @id @default(uuid())
+  socialAccountId String
+  socialAccount   PersonSocialAccount @relation(fields: [socialAccountId], references: [id], onDelete: Cascade)
+  oldHandle       String?
+  newHandle       String?
+  changedAt       DateTime            @default(now())
+  source          String?
+
+  @@index([socialAccountId])
+}
+
+model ProfileClaim {
+  id                 String             @id @default(uuid())
+  personId           String
+  person             Person             @relation(fields: [personId], references: [id], onDelete: Cascade)
+  claimantId         String?
+  submittedAccounts  Json
+  verificationMethod String?
+  status             ProfileClaimStatus @default(PENDING)
+  evidence           Json?
+  reviewedBy         String?
+  reviewedAt         DateTime?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  @@index([personId])
+  @@index([status])
+}
+
+// ─── Filmmaking Learning Hub ───────────────────────────────────────────────
+// No learner difficulty / skill-level fields (MVP clarification).
+
+enum LearningLanguage {
+  ENGLISH
+  KANNADA
+  HINDI
+  TELUGU
+  TAMIL
+  MALAYALAM
+  OTHER
+}
+
+enum VideoPlatform {
+  YOUTUBE
+  VIMEO
+  OTHER
+}
+
+enum VideoContentType {
+  TUTORIAL
+  MASTERCLASS
+  WORKSHOP
+  LECTURE
+  COURSE
+  BREAKDOWN
+  SCENE_ANALYSIS
+  CASE_STUDY
+  INTERVIEW
+  DOCUMENTARY
+  OTHER
+}
+
+enum FilmmakingVideoStatus {
+  DISCOVERED
+  PENDING_REVIEW
+  APPROVED
+  REJECTED
+  UNAVAILABLE
+  ARCHIVED
+}
+
+enum FilmmakingSourceType {
+  OFFICIAL_INDUSTRY
+  FILM_SCHOOL
+  OFFICIAL_SOFTWARE_TRAINING
+  EDUCATIONAL_PLATFORM
+  ESTABLISHED_FILMMAKING_EDUCATOR
+  PROFESSIONAL_CREATOR
+  OPEN_EDUCATIONAL_RESOURCE
+  GENERAL_SOURCE
+}
+
+enum FilmmakingAgentRunStatus {
+  RUNNING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+model FilmmakingDepartment {
+  id             String   @id @default(uuid())
+  code           String   @unique
+  slug           String   @unique
+  nameEn         String
+  nameKn         String?
+  descriptionEn  String?  @db.Text
+  descriptionKn  String?  @db.Text
+  icon           String?
+  displayOrder   Int      @default(0)
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  topics FilmmakingTopic[]
+  videos FilmmakingVideoDepartment[]
+}
+
+model FilmmakingTopic {
+  id             String   @id @default(uuid())
+  departmentId   String
+  slug           String
+  nameEn         String
+  nameKn         String?
+  descriptionEn  String?  @db.Text
+  descriptionKn  String?  @db.Text
+  displayOrder   Int      @default(0)
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  department FilmmakingDepartment    @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  videos     FilmmakingVideoTopic[]
+
+  @@unique([departmentId, slug])
+  @@index([departmentId])
+}
+
+model FilmmakingSourcePriority {
+  id            String               @id @default(uuid())
+  category      FilmmakingSourceType @unique
+  priorityScore Int
+  label         String?
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+}
+
+model FilmmakingEducationalSource {
+  id                 String               @id @default(uuid())
+  name               String
+  websiteUrl         String
+  sourceType         FilmmakingSourceType
+  authorityLevel     Int                  @default(50)
+  official           Boolean              @default(false)
+  languageSupport    String[]             @default([])
+  departments        String[]             @default([])
+  youtubeChannelId   String?
+  apiSupported       Boolean              @default(false)
+  embeddingSupported Boolean              @default(false)
+  active             Boolean              @default(true)
+  reliabilityScore   Decimal?             @db.Decimal(5, 2)
+  lastCheckedAt      DateTime?
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @updatedAt
+
+  videos FilmmakingVideo[]
+
+  @@index([active])
+  @@index([sourceType])
+}
+
+model FilmmakingVideo {
+  id                   String                 @id @default(uuid())
+  title                String
+  titleEn              String?
+  titleKn              String?
+  slug                 String                 @unique
+  description          String?                @db.Text
+  descriptionEn        String?                @db.Text
+  descriptionKn        String?                @db.Text
+  platform             VideoPlatform
+  externalVideoId      String
+  videoUrl             String
+  embedUrl             String?
+  thumbnailUrl         String?
+  channelName          String?
+  channelUrl           String?
+  channelId            String?
+  language             LearningLanguage       @default(ENGLISH)
+  languageConfidence   Decimal?               @db.Decimal(5, 2)
+  durationSeconds      Int?
+  publishedAt          DateTime?
+  contentType          VideoContentType       @default(TUTORIAL)
+  qualityScore         Decimal?               @db.Decimal(5, 2)
+  relevanceScore       Decimal?               @db.Decimal(5, 2)
+  isEducational        Boolean                @default(false)
+  status               FilmmakingVideoStatus  @default(PENDING_REVIEW)
+  sourceId             String?
+  sourceUrl            String?
+  discoveredAt         DateTime?
+  lastCheckedAt        DateTime?
+  classificationReason String?                @db.Text
+  /** C2A-authored learning notes (not copied from YouTube). */
+  learningNotes        String?                @db.Text
+  reviewedBy           String?
+  reviewedAt           DateTime?
+  removalRequestedAt   DateTime?
+  removalRequestNote   String?                @db.Text
+  createdAt            DateTime               @default(now())
+  updatedAt            DateTime               @updatedAt
+
+  source      FilmmakingEducationalSource? @relation(fields: [sourceId], references: [id], onDelete: SetNull)
+  departments FilmmakingVideoDepartment[]
+  topics      FilmmakingVideoTopic[]
+  evidence    FilmmakingVideoEvidence[]
+
+  @@unique([platform, externalVideoId])
+  @@index([status])
+  @@index([language])
+  @@index([contentType])
+  @@index([sourceId])
+}
+
+model FilmmakingVideoDepartment {
+  id              String   @id @default(uuid())
+  videoId         String
+  departmentId    String
+  confidenceScore Decimal? @db.Decimal(5, 2)
+  createdAt       DateTime @default(now())
+
+  video      FilmmakingVideo      @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  department FilmmakingDepartment @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+
+  @@unique([videoId, departmentId])
+  @@index([departmentId])
+}
+
+model FilmmakingVideoTopic {
+  id              String   @id @default(uuid())
+  videoId         String
+  topicId         String
+  confidenceScore Decimal? @db.Decimal(5, 2)
+  createdAt       DateTime @default(now())
+
+  video FilmmakingVideo @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  topic FilmmakingTopic @relation(fields: [topicId], references: [id], onDelete: Cascade)
+
+  @@unique([videoId, topicId])
+  @@index([topicId])
+}
+
+model FilmmakingVideoEvidence {
+  id              String   @id @default(uuid())
+  videoId         String
+  evidenceType    String
+  sourceUrl       String?
+  evidenceText    String?  @db.Text
+  confidenceScore Decimal? @db.Decimal(5, 2)
+  retrievedAt     DateTime @default(now())
+  createdAt       DateTime @default(now())
+
+  video FilmmakingVideo @relation(fields: [videoId], references: [id], onDelete: Cascade)
+
+  @@index([videoId])
+  @@index([evidenceType])
+}
+
+model FilmmakingAgentRun {
+  id               String                   @id @default(uuid())
+  startedAt        DateTime                 @default(now())
+  completedAt      DateTime?
+  status           FilmmakingAgentRunStatus @default(RUNNING)
+  runType          String?
+  configJson       Json?
+  queryCount       Int                      @default(0)
+  discoveredCount  Int                      @default(0)
+  educationalCount Int                      @default(0)
+  duplicateCount   Int                      @default(0)
+  approvedCount    Int                      @default(0)
+  rejectedCount    Int                      @default(0)
+  reviewCount      Int                      @default(0)
+  errorMessage     String?                  @db.Text
+  createdAt        DateTime                 @default(now())
+
+  @@index([status])
+  @@index([startedAt])
+}
+
+enum NewsAgentTriggerType {
+  STARTUP
+  SCHEDULED
+  MANUAL
+}
+
+enum NewsAgentRunStatus {
+  RUNNING
+  SUCCESS
+  PARTIAL_SUCCESS
+  FAILED
+  SKIPPED
+}
+
+model NewsAgentRun {
+  id                 String               @id @default(uuid())
+  triggerType        NewsAgentTriggerType
+  status             NewsAgentRunStatus   @default(RUNNING)
+  startedAt          DateTime             @default(now())
+  completedAt        DateTime?
+  durationMs         Int?
+  sourcesAttempted   Int                  @default(0)
+  sourcesSucceeded   Int                  @default(0)
+  sourcesFailed      Int                  @default(0)
+  itemsDiscovered    Int                  @default(0)
+  itemsProcessed     Int                  @default(0)
+  newArticles        Int                  @default(0)
+  newEvents          Int                  @default(0)
+  updatedEvents      Int                  @default(0)
+  newConfirmations   Int                  @default(0)
+  duplicates         Int                  @default(0)
+  rejected           Int                  @default(0)
+  moviesDiscovered   Int                  @default(0)
+  moviesCreated      Int                  @default(0)
+  moviesEnriched     Int                  @default(0)
+  fieldsChanged      Int                  @default(0)
+  moviesSkipped      Int                  @default(0)
+  peopleLinked       Int                  @default(0)
+  peopleSkipped      Int                  @default(0)
+  conflictsDetected  Int                  @default(0)
+  updatesProposed    Int                  @default(0)
+  notificationsCreated Int                @default(0)
+  notificationsSkipped Int                @default(0)
+  notificationsFailed  Int                @default(0)
+  errorSummary       String?              @db.Text
+  sourceResults      Json?
+  createdAt          DateTime             @default(now())
+
+  @@index([status])
+  @@index([startedAt])
+  @@index([status, startedAt])
+}
+
+enum NotificationType {
+  NEW_MOVIE
+  MOVIE_DETAILS_UPDATED
+  CAST_CREW_UPDATED
+  RELEASE_DATE_UPDATED
+  TRAILER_POSTER_RELEASED
+  THEATRICAL_RELEASE_UPDATED
+  OTT_RELEASE_UPDATED
+  IMPORTANT_CINEMA_NEWS
+}
+
+enum NotificationEntityType {
+  MOVIE
+  PERSON
+  NEWS
+  EVENT
+}
+
+/// Shared catalogue/news update event for admins (one row per change identity).
+model Notification {
+  id                 String                  @id @default(uuid())
+  type               NotificationType
+  title              String
+  message            String                  @db.Text
+  entityType         NotificationEntityType
+  entityId           String
+  entitySlug         String?
+  imageUrl           String?
+  sourceUrl          String?
+  sourceName         String?
+  verificationStatus VerificationStatus?
+  deduplicationKey   String                  @unique
+  metadata           Json?
+  newsAgentRunId     String?
+  createdAt          DateTime                @default(now())
+
+  reads NotificationRead[]
+
+  @@index([createdAt])
+  @@index([entityType, entityId])
+  @@index([type, createdAt])
+}
+
+/// Per-admin read receipt for a shared Notification.
+model NotificationRead {
+  id             String   @id @default(uuid())
+  notificationId String
+  adminUserId    String
+  readAt         DateTime @default(now())
+
+  notification Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+  admin        AdminUser    @relation(fields: [adminUserId], references: [id], onDelete: Cascade)
+
+  @@unique([notificationId, adminUserId])
+  @@index([adminUserId, readAt])
+}
+
+/// Durable retry when entity write succeeded but notification emit failed.
+model NotificationOutbox {
+  id               String    @id @default(uuid())
+  deduplicationKey String    @unique
+  payload          Json
+  attempts         Int       @default(0)
+  lastError        String?   @db.Text
+  createdAt        DateTime  @default(now())
+  processedAt      DateTime?
+
+  @@index([processedAt, createdAt])
+}
+
+/// Cross-process mutual exclusion for the news agent (TTL + stale reclaim).
+model NewsAgentLock {
+  id              String    @id
+  holderRunId     String?
+  holderProcessId String?
+  acquiredAt      DateTime?
+  expiresAt       DateTime?
+  updatedAt       DateTime  @updatedAt
+}
+
+// ─── Admin agent enable/disable control ────────────────────────────────────
+
+/// Authoritative per-agent execution switch. Metadata lives in code registry.
+model AgentConfiguration {
+  agentId     String   @id
+  enabled     Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  updatedById String?
+  updatedBy   AdminUser? @relation("AgentConfigUpdater", fields: [updatedById], references: [id], onDelete: SetNull)
+
+  auditLogs AgentConfigurationAudit[]
+
+  @@index([enabled])
+}
+
+model AgentConfigurationAudit {
+  id              String   @id @default(uuid())
+  agentId         String
+  previousEnabled Boolean
+  newEnabled      Boolean
+  changedById     String?
+  changedAt       DateTime @default(now())
+  note            String?
+
+  agent     AgentConfiguration @relation(fields: [agentId], references: [agentId], onDelete: Cascade)
+  changedBy AdminUser?         @relation("AgentConfigAuditor", fields: [changedById], references: [id], onDelete: SetNull)
+
+  @@index([agentId, changedAt])
+  @@index([changedAt])
+}
+
+/// Skipped / cancelled execution records (e.g. AGENT_DISABLED). Complements per-agent run tables.
+model AgentExecutionEvent {
+  id           String    @id @default(uuid())
+  agentId      String
+  executionId  String?
+  triggerType  String
+  status       String
+  skipReason   String?
+  errorSummary String?   @db.Text
+  startedAt    DateTime  @default(now())
+  completedAt  DateTime?
+
+  @@index([agentId, startedAt])
+  @@index([status, startedAt])
+  @@index([skipReason])
+}
+

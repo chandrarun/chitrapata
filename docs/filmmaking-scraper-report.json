@@ -1,0 +1,177 @@
+{
+  "runId": "ed9727fc-6c03-4b76-a8c5-d8be5f8d04d0",
+  "status": "completed",
+  "counters": {
+    "queryCount": 15,
+    "discoveredCount": 73,
+    "educationalCount": 50,
+    "duplicateCount": 42,
+    "reviewCount": 8,
+    "approvedCount": 0,
+    "rejectedCount": 0,
+    "blocked": 0,
+    "failed": 0
+  },
+  "recent": [
+    {
+      "title": "Edgar Wright - How to Do Visual Comedy",
+      "outcome": "duplicate"
+    },
+    {
+      "title": "Where Do You Put the Camera?",
+      "outcome": "duplicate"
+    },
+    {
+      "title": "How Does an Editor Think and Feel?",
+      "outcome": "duplicate"
+    },
+    {
+      "title": "F for Fake (1973) - How to Structure a Video Essay",
+      "outcome": "duplicate"
+    },
+    {
+      "title": "David Fincher - And the Other Way is Wrong",
+      "outcome": "duplicate"
+    },
+    {
+      "title": "Edgar Wright - How to Do Visual Comedy",
+      "outcome": "duplicate"
+    },
+    {
+      "title": "Where Do You Put the Camera?",
+      "outcome": "duplicate"
+    },
+    {
+      "title": "How Does an Editor Think and Feel?",
+      "outcome": "duplicate"
+    },
+    {
+      "title": "The Art of Cinematic Composition",
+      "outcome": "duplicate"
+    },
+    {
+      "title": "Learn FILMMAKING by watching these 28 videos? | Every Frame A Painting #shorts",
+      "outcome": "pending_review"
+    },
+    {
+      "title": "How to Direct a Dialogue Scene",
+      "outcome": "duplicate"
+    },
+    {
+      "title": "5 Must Know Tips for Directors",
+      "outcome": "duplicate"
+    },
+    {
+      "title": "How to Make Any Location Cinematic",
+      "outcome": "duplicate"
+    },
+    {
+      "title": "Visual Storytelling 101",
+      "outcome": "pending_review"
+    },
+    {
+      "title": "How To Write A Screenplay (For Beginners)",
+      "outcome": "duplicate"
+    },
+    {
+      "title": "How to Make Any Location Cinematic",
+      "outcome": "duplicate"
+    },
+    {
+      "title": "How To: Basic Cinematography Tips!",
+      "outcome": "duplicate"
+    },
+    {
+      "title": "DIY Cinematography at Home",
+      "outcome": "duplicate"
+    },
+    {
+      "title": "Camera Techniques for Better Filmmaking! - Film Riot",
+      "outcome": "duplicate"
+    },
+    {
+      "title": "Basic Camera Shots To Improve Your Films",
+      "outcome": "duplicate"
+    },
+    {
+      "title": "How To Write a Screenplay or Script : Indy Mogul",
+      "outcome": "pending_review"
+    },
+    {
+      "title": "How to Shoot Cinematic Interviews | 10 Easy Steps",
+      "outcome": "duplicate"
+    },
+    {
+      "title": "How to Create the Perfect Shot | Visual Engineer Explains",
+      "outcome": "duplicate"
+    },
+    {
+      "title": "The Cinematography of Hustlers | Camera & Lighting Breakdown",
+      "outcome": "duplicate"
+    },
+    {
+      "title": "Best Editing Tips: Awesome Directors Project",
+      "outcome": "pending_review"
+    },
+    {
+      "title": "How to Create the Perfect Shot | Visual Engineer Explains",
+      "outcome": "duplicate"
+    },
+    {
+      "title": "Lighting Techniques (Part One), 4 Minute Film School : Indy Mogul",
+      "outcome": "duplicate"
+    },
+    {
+      "title": "How to Shoot Cinematic Interviews | 10 Easy Steps",
+      "outcome": "duplicate"
+    },
+    {
+      "title": "Erik Beck's Top 5 Film Lighting Tutorials",
+      "outcome": "duplicate"
+    },
+    {
+      "title": "4 Easy Steps to Film a Short Documentary",
+      "outcome": "pending_review"
+    },
+    {
+      "title": "How Good Filmmaking Brings a Script to Life",
+      "outcome": "duplicate"
+    },
+    {
+      "title": "3 Rules Beginning Screenwriters Need To Know - Dr. Ken Atchity",
+      "outcome": "duplicate"
+    },
+    {
+      "title": "Tarantino's TRICK for Learning to Write Dialogue",
+      "outcome": "pending_review"
+    },
+    {
+      "title": "Gone Girl \u2014 Don't Underestimate the Screenwriter",
+      "outcome": "pending_review"
+    },
+    {
+      "title": "How To Write A Screenplay (For Beginners)",
+      "outcome": "duplicate"
+    },
+    {
+      "title": "SS Rajamouli Direction Lessons | Story and Screenplay | SS Rajamouli Interviews Krish | #GPSK",
+      "outcome": "duplicate"
+    },
+    {
+      "title": "S.S Rajamouli on Writing Screenplay",
+      "outcome": "duplicate"
+    },
+    {
+      "title": "How To Write A Screenplay (For Beginners)",
+      "outcome": "duplicate"
+    },
+    {
+      "title": "How Professional Screenwriters Outline",
+      "outcome": "duplicate"
+    },
+    {
+      "title": "David Lynch on How to Write a Script",
+      "outcome": "pending_review"
+    }
+  ]
+}

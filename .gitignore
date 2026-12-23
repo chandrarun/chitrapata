@@ -1,0 +1,40 @@
+# Dependencies
+node_modules
+.pnpm-store
+dist
+build
+.turbo
+coverage
+
+# Env / secrets
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+*.log
+.vscode/*
+!.vscode/extensions.json
+
+# Prisma
+packages/database/prisma/*.db
+packages/database/prisma/*.db-journal
+
+# Misc
+*.tsbuildinfo
+apps/web/dev-dist
+apps/web/dist
+apps/api/dist
+
+# Python operator tooling
+.venv/
+**/scripts/python/**/.venv/
+__pycache__/
+*.pyc
+
+# YouTube scraper run artifacts (local Intelligence kickstart)
+docs/youtube-url-scraper-progress.json
+docs/youtube-url-scraper.stop

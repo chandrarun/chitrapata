@@ -1,0 +1,48 @@
+name: Daily intelligence jobs
+
+# Backup trigger for the API's daily IST phases (the API also runs them itself while awake).
+# Requires repository secrets: API_BASE_URL (e.g. https://chitrapata-api.onrender.com) and CRON_SECRET.
+on:
+  schedule:
+    - cron: '35 0 * * *'   # 06:05 IST — discovery
+    - cron: '35 4 * * *'   # 10:05 IST — verification
+    - cron: '35 12 * * *'  # 18:05 IST — theatre
+    - cron: '35 16 * * *'  # 22:05 IST — reconciliation
+  workflow_dispatch:
+    inputs:
+      job:
+        description: Job to run
+        required: true
+        type: choice
+        options: [discovery, verification, theatre, reconciliation]
+
+jobs:
+  trigger:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Pick job
+        id: pick
+        run: |
+          case "${{ github.event.schedule }}" in
+            '35 0 * * *')  job=discovery ;;
+            '35 4 * * *')  job=verification ;;
+            '35 12 * * *') job=theatre ;;
+            '35 16 * * *') job=reconciliation ;;
+            *)             job='${{ inputs.job }}' ;;
+          esac
+          echo "job=$job" >> "$GITHUB_OUTPUT"
+
+      - name: Wake API
+        run: |
+          for i in 1 2 3 4 5 6; do
+            curl -fsS --max-time 60 "${{ secrets.API_BASE_URL }}/api/health" && exit 0
+            sleep 10
+          done
+          exit 1
+
+      - name: Trigger ${{ steps.pick.outputs.job }}
+        run: |
+          curl -fsS --max-time 60 -X POST \
+            -H "x-cron-secret: ${{ secrets.CRON_SECRET }}" \
+            "${{ secrets.API_BASE_URL }}/api/cron/run?job=${{ steps.pick.outputs.job }}"
