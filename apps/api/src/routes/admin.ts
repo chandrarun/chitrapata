@@ -137,10 +137,13 @@ const uploadPeoplePhoto = multer({
   },
 });
 
-async function uniquePersonSlug(base: string): Promise<string> {
+async function uniquePersonSlug(
+  base: string,
+  db: Prisma.TransactionClient = prisma,
+): Promise<string> {
   let slug = slugify(base) || `person-${Date.now()}`;
   let n = 0;
-  while (await prisma.person.findUnique({ where: { slug } })) {
+  while (await db.person.findUnique({ where: { slug } })) {
     n += 1;
     slug = `${slugify(base)}-${n}`;
   }
@@ -171,33 +174,58 @@ const movieCreateBody = z.object({
   runtimeMinutes: z.number().int().min(1).max(600).nullable().optional(),
 });
 
-async function resolvePersonId(opts: {
-  personId?: string | null;
-  personSlug?: string | null;
-  personName?: string | null;
-}): Promise<string> {
+const ACTING_PROFESSIONS: PersonProfession[] = [PersonProfession.ACTOR, PersonProfession.ACTRESS];
+
+/**
+ * Find a person by id, slug, or exact (case-insensitive) English name; create them in the
+ * People directory when no match exists. When `profession` is given, the person also gets
+ * that role so they appear under the matching People filter.
+ */
+async function resolvePersonId(
+  opts: {
+    personId?: string | null;
+    personSlug?: string | null;
+    personName?: string | null;
+    profession?: PersonProfession | null;
+  },
+  db: Prisma.TransactionClient = prisma,
+): Promise<string> {
+  let personId: string | null = null;
   if (opts.personId) {
-    const byId = await prisma.person.findUnique({ where: { id: opts.personId } });
-    if (byId) return byId.id;
+    personId = (await db.person.findUnique({ where: { id: opts.personId } }))?.id ?? null;
   }
-  if (opts.personSlug) {
-    const bySlug = await prisma.person.findUnique({ where: { slug: opts.personSlug } });
-    if (bySlug) return bySlug.id;
+  if (!personId && opts.personSlug) {
+    personId = (await db.person.findUnique({ where: { slug: opts.personSlug } }))?.id ?? null;
   }
-  const name = opts.personName?.trim();
-  if (!name) throw new HttpError(400, 'personId, personSlug, or personName is required');
-  const existing = await prisma.person.findFirst({
-    where: { nameEn: { equals: name, mode: 'insensitive' } },
-  });
-  if (existing) return existing.id;
-  const created = await prisma.person.create({
-    data: {
-      slug: await uniquePersonSlug(name),
-      nameEn: name,
-      isDemo: false,
-    },
-  });
-  return created.id;
+  if (!personId) {
+    const name = opts.personName?.trim();
+    if (!name) throw new HttpError(400, 'personId, personSlug, or personName is required');
+    const existing = await db.person.findFirst({
+      where: { nameEn: { equals: name, mode: 'insensitive' } },
+    });
+    personId =
+      existing?.id ??
+      (
+        await db.person.create({
+          data: { slug: await uniquePersonSlug(name, db), nameEn: name, isDemo: false },
+        })
+      ).id;
+  }
+
+  if (opts.profession) {
+    const roles = await db.personRole.findMany({ where: { personId } });
+    // An actress credited in a cast row keeps ACTRESS rather than also gaining ACTOR.
+    const alreadyCovered =
+      roles.some((r) => r.profession === opts.profession) ||
+      (ACTING_PROFESSIONS.includes(opts.profession) &&
+        roles.some((r) => ACTING_PROFESSIONS.includes(r.profession)));
+    if (!alreadyCovered) {
+      await db.personRole.create({
+        data: { personId, profession: opts.profession, isPrimary: roles.length === 0 },
+      });
+    }
+  }
+  return personId;
 }
 
 const movieUpdateBody = z.object({
@@ -229,6 +257,8 @@ const movieUpdateBody = z.object({
         personId: z.string().optional(),
         personSlug: z.string().optional(),
         personName: z.string().optional(),
+        /** Used when the person is new or has no acting role yet. */
+        profession: z.enum(['ACTOR', 'ACTRESS']).optional(),
         character: z.string().max(200).nullable().optional(),
         billing: z.number().int().optional(),
       }),
@@ -677,7 +707,10 @@ adminRouter.patch('/movies/:slug', async (req, res, next) => {
         await tx.movieCast.deleteMany({ where: { movieId: movie.id } });
         for (let i = 0; i < body.cast.length; i++) {
           const row = body.cast[i]!;
-          const personId = await resolvePersonId(row);
+          const personId = await resolvePersonId(
+            { ...row, profession: row.profession ?? PersonProfession.ACTOR },
+            tx,
+          );
           await tx.movieCast.create({
             data: {
               movieId: movie.id,
@@ -692,7 +725,7 @@ adminRouter.patch('/movies/:slug', async (req, res, next) => {
       if (body.crew) {
         await tx.movieCrew.deleteMany({ where: { movieId: movie.id } });
         for (const row of body.crew) {
-          const personId = await resolvePersonId(row);
+          const personId = await resolvePersonId({ ...row, profession: row.role }, tx);
           await tx.movieCrew.create({
             data: {
               movieId: movie.id,
@@ -703,7 +736,7 @@ adminRouter.patch('/movies/:slug', async (req, res, next) => {
           });
         }
       }
-    });
+    }, { maxWait: 10_000, timeout: 30_000 });
 
     const updated = await prisma.movie.findUnique({
       where: { id: movie.id },

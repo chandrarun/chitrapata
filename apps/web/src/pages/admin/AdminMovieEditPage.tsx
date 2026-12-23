@@ -7,6 +7,7 @@ import { Skeleton } from '../../components/common/Skeleton.tsx';
 import { EmptyState } from '../../components/common/EmptyState.tsx';
 import { apiDelete, apiGet, apiPatch, apiPost, apiPostForm, ApiClientError } from '../../api/client.ts';
 import { container } from '../../lib/layout.ts';
+import { PersonAutocomplete } from '../../components/admin/PersonAutocomplete.tsx';
 
 const STATUSES = ['READY', 'RELEASED', 'COMPLETED'] as const;
 
@@ -30,6 +31,8 @@ const CREW_DEPARTMENTS = [
 type CastRow = {
   personId?: string;
   personName: string;
+  /** Only sent for people being added to the directory. */
+  profession: 'ACTOR' | 'ACTRESS';
   character: string;
   billing: number;
 };
@@ -168,6 +171,7 @@ export default function AdminMovieEditPage() {
       movie.cast.map((c, i) => ({
         personId: c.person.id,
         personName: c.person.nameEn,
+        profession: 'ACTOR' as const,
         character: c.character ?? '',
         billing: c.billing ?? i,
       })),
@@ -218,8 +222,9 @@ export default function AdminMovieEditPage() {
           .map((c, i) => ({
             personId: c.personId,
             personName: c.personName.trim(),
+            profession: c.personId ? undefined : c.profession,
             character: c.character.trim() || null,
-            billing: c.billing ?? i,
+            billing: i,
           })),
         crew: crew
           .filter((c) => c.personName.trim() || c.personId)
@@ -235,6 +240,7 @@ export default function AdminMovieEditPage() {
       void qc.setQueryData(['admin-movie', slug], res.data);
       void qc.invalidateQueries({ queryKey: ['movie', slug] });
       void qc.invalidateQueries({ queryKey: ['movies'] });
+      void qc.invalidateQueries({ queryKey: ['admin-person-suggest'] });
     },
     onError: (err) => {
       setMessage(err instanceof ApiClientError ? err.message : 'Save failed');
@@ -626,7 +632,10 @@ export default function AdminMovieEditPage() {
                   type="button"
                   className={btnGhost}
                   onClick={() =>
-                    setCast((rows) => [...rows, { personName: '', character: '', billing: rows.length }])
+                    setCast((rows) => [
+                      ...rows,
+                      { personName: '', profession: 'ACTOR', character: '', billing: rows.length },
+                    ])
                   }
                 >
                   <span className="inline-flex items-center gap-1">
@@ -638,20 +647,39 @@ export default function AdminMovieEditPage() {
                 {cast.length === 0 ? <li className="text-sm text-muted">No cast yet.</li> : null}
                 {cast.map((row, idx) => (
                   <li key={`cast-${idx}`} className="grid gap-2 rounded-xl border border-border/60 p-3 sm:grid-cols-[1fr_1fr_auto]">
-                    <label>
+                    <div>
                       <span className={labelClass}>Person</span>
-                      <input
+                      <PersonAutocomplete
                         value={row.personName}
-                        onChange={(e) => {
-                          const v = e.target.value;
+                        personId={row.personId}
+                        onType={(v) =>
                           setCast((rows) =>
                             rows.map((r, i) => (i === idx ? { ...r, personName: v, personId: undefined } : r)),
-                          );
-                        }}
+                          )
+                        }
+                        onSelect={(p) =>
+                          setCast((rows) =>
+                            rows.map((r, i) => (i === idx ? { ...r, personName: p.nameEn, personId: p.id } : r)),
+                          )
+                        }
                         className={fieldClass}
-                        placeholder="Name"
+                        placeholder="Search or type a new name"
                       />
-                    </label>
+                      {!row.personId && row.personName.trim() ? (
+                        <select
+                          value={row.profession}
+                          onChange={(e) => {
+                            const v = e.target.value as CastRow['profession'];
+                            setCast((rows) => rows.map((r, i) => (i === idx ? { ...r, profession: v } : r)));
+                          }}
+                          aria-label="Profession for new person"
+                          className={`${fieldClass} mt-2 py-1.5 text-xs`}
+                        >
+                          <option value="ACTOR">Actor</option>
+                          <option value="ACTRESS">Actress</option>
+                        </select>
+                      ) : null}
+                    </div>
                     <label>
                       <span className={labelClass}>Character</span>
                       <input
@@ -663,14 +691,32 @@ export default function AdminMovieEditPage() {
                         className={fieldClass}
                       />
                     </label>
-                    <button
-                      type="button"
-                      className={`${btnGhost} self-end`}
-                      aria-label="Remove cast"
-                      onClick={() => setCast((rows) => rows.filter((_, i) => i !== idx))}
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
+                    <div className="flex gap-2 self-end">
+                      <button
+                        type="button"
+                        className={btnGhost}
+                        aria-label="Add cast below"
+                        title="Add cast below"
+                        onClick={() =>
+                          setCast((rows) => [
+                            ...rows.slice(0, idx + 1),
+                            { personName: '', profession: 'ACTOR', character: '', billing: idx + 1 },
+                            ...rows.slice(idx + 1).map((r) => ({ ...r, billing: r.billing + 1 })),
+                          ])
+                        }
+                      >
+                        <Plus className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        className={btnGhost}
+                        aria-label="Remove cast"
+                        title="Remove cast"
+                        onClick={() => setCast((rows) => rows.filter((_, i) => i !== idx))}
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
                   </li>
                 ))}
               </ul>
@@ -701,20 +747,25 @@ export default function AdminMovieEditPage() {
                     key={`crew-${idx}`}
                     className="grid gap-2 rounded-xl border border-border/60 p-3 sm:grid-cols-[1fr_1fr_1fr_auto]"
                   >
-                    <label>
+                    <div>
                       <span className={labelClass}>Person</span>
-                      <input
+                      <PersonAutocomplete
                         value={row.personName}
-                        onChange={(e) => {
-                          const v = e.target.value;
+                        personId={row.personId}
+                        onType={(v) =>
                           setCrew((rows) =>
                             rows.map((r, i) => (i === idx ? { ...r, personName: v, personId: undefined } : r)),
-                          );
-                        }}
+                          )
+                        }
+                        onSelect={(p) =>
+                          setCrew((rows) =>
+                            rows.map((r, i) => (i === idx ? { ...r, personName: p.nameEn, personId: p.id } : r)),
+                          )
+                        }
                         className={fieldClass}
-                        placeholder="Name"
+                        placeholder="Search or type a new name"
                       />
-                    </label>
+                    </div>
                     <label>
                       <span className={labelClass}>Department</span>
                       <select
@@ -743,14 +794,32 @@ export default function AdminMovieEditPage() {
                         className={fieldClass}
                       />
                     </label>
-                    <button
-                      type="button"
-                      className={`${btnGhost} self-end`}
-                      aria-label="Remove crew"
-                      onClick={() => setCrew((rows) => rows.filter((_, i) => i !== idx))}
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
+                    <div className="flex gap-2 self-end">
+                      <button
+                        type="button"
+                        className={btnGhost}
+                        aria-label="Add crew below"
+                        title="Add crew below"
+                        onClick={() =>
+                          setCrew((rows) => [
+                            ...rows.slice(0, idx + 1),
+                            { personName: '', role: row.role, credit: '' },
+                            ...rows.slice(idx + 1),
+                          ])
+                        }
+                      >
+                        <Plus className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        className={btnGhost}
+                        aria-label="Remove crew"
+                        title="Remove crew"
+                        onClick={() => setCrew((rows) => rows.filter((_, i) => i !== idx))}
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
                   </li>
                 ))}
               </ul>
