@@ -22,7 +22,7 @@ function isTypingTarget(target: EventTarget | null): boolean {
 
 export function AppShell() {
   const [searchOpen, setSearchOpen] = useState(false);
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   const hydrate = useAuthStore((s) => s.hydrate);
 
   useEffect(() => {
@@ -37,8 +37,23 @@ export function AppShell() {
   }, []);
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' });
-  }, [pathname]);
+    const id = decodeURIComponent(hash.replace(/^#/, ''));
+    if (!id) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      return;
+    }
+    // Pages are lazy-loaded, so the anchor may not exist on the first frame.
+    let tries = 0;
+    const timer = window.setInterval(() => {
+      const el = document.getElementById(id);
+      if (el || ++tries > 20) {
+        window.clearInterval(timer);
+        if (el) el.scrollIntoView({ behavior: 'instant', block: 'start' });
+        else window.scrollTo({ top: 0, behavior: 'instant' });
+      }
+    }, 50);
+    return () => window.clearInterval(timer);
+  }, [pathname, hash]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
