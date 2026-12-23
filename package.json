@@ -8,7 +8,7 @@
     "dev": "pnpm -r --parallel --filter @chitrapata/web --filter @chitrapata/api run dev",
     "dev:web": "pnpm --filter @chitrapata/web dev",
     "dev:api": "pnpm --filter @chitrapata/api dev",
-    "build": "pnpm -r run build",
+    "build": "pnpm -r --filter \"!@chitrapata/api\" run build",
     "build:web": "pnpm --filter @chitrapata/web build",
     "lint": "pnpm -r run lint",
     "db:generate": "pnpm --filter @chitrapata/database generate",
