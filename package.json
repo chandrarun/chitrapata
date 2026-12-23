@@ -10,7 +10,6 @@
     "dev:api": "pnpm --filter @chitrapata/api dev",
     "build": "pnpm -r run build",
     "build:web": "pnpm --filter @chitrapata/web build",
-    "deploy:web": "pnpm build:web && npx wrangler pages deploy apps/web/dist --project-name chitrapata",
     "lint": "pnpm -r run lint",
     "db:generate": "pnpm --filter @chitrapata/database generate",
     "db:migrate": "pnpm --filter @chitrapata/database migrate",
