@@ -725,7 +725,10 @@ adminFilmmakingRouter.post('/videos/:id/recheck', async (req, res, next) => {
 
     if (existing.platform === 'YOUTUBE') {
       const [meta] = await fetchFilmmakingYoutubeVideos([existing.externalVideoId]);
-      if (!meta?.available) {
+      if (!meta?.checked) {
+        throw new HttpError(503, 'Could not reach YouTube to verify this video. Try again later.');
+      }
+      if (!meta.available) {
         const data = await transitionStatus(existing.id, 'UNAVAILABLE', 'Recheck: unavailable on YouTube');
         res.json({ data });
         return;

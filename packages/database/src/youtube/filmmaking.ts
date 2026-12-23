@@ -25,6 +25,11 @@ export type FilmmakingYoutubeSearchHit = FilmmakingYoutubeHit;
 export type FilmmakingYoutubeVideoMeta = FilmmakingYoutubeHit & {
   /** false when videos.list returns no item (deleted/private/restricted). */
   available: boolean;
+  /**
+   * false when neither videos.list nor oEmbed could answer (bad key, quota, network).
+   * `available` is meaningless then — callers must not treat it as "removed".
+   */
+  checked: boolean;
 };
 
 function sleep(ms: number) {
@@ -58,7 +63,9 @@ function throwIfQuota(status: number, msg: string) {
 }
 
 function handleApiError(status: number, msg: string): void {
-  if (/not been used|disabled|accessNotConfigured|are blocked|API_KEY_SERVICE_BLOCKED/i.test(msg)) {
+  if (
+    /not been used|disabled|accessNotConfigured|are blocked|API_KEY_SERVICE_BLOCKED|permission denied/i.test(msg)
+  ) {
     youtubeDataApiDisabled = true;
     console.warn('  ⚠ YouTube Data API blocked for filmmaking helpers.');
     return;
@@ -109,9 +116,9 @@ async function fetchVideosList(
   >();
   const key = youtubeApiKey();
   const unique = [...new Set(ids.filter(Boolean))];
-  if (!key || youtubeDataApiDisabled || !unique.length) return map;
+  if (!unique.length) return map;
 
-  for (let i = 0; i < unique.length; i += 20) {
+  for (let i = 0; key && !youtubeDataApiDisabled && i < unique.length; i += 20) {
     const batch = unique.slice(i, i + 20);
     const url = new URL('https://www.googleapis.com/youtube/v3/videos');
     url.searchParams.set('part', 'snippet,contentDetails,status');
@@ -152,6 +159,16 @@ async function fetchVideosList(
       continue;
     }
 
+    // A successful response that omits an id means the video is deleted or private.
+    for (const id of batch) {
+      map.set(id, {
+        title: '',
+        description: '',
+        thumbnailUrl: youtubeThumbUrl(id),
+        durationSeconds: null,
+        available: false,
+      });
+    }
     for (const item of body.items ?? []) {
       if (!item.id) continue;
       const sn = item.snippet ?? {};
@@ -172,7 +189,59 @@ async function fetchVideosList(
     }
     await sleep(150);
   }
+
+  for (const id of unique) {
+    if (map.has(id)) continue;
+    const o = await fetchOembed(id);
+    if (o) map.set(id, o);
+  }
   return map;
+}
+
+/**
+ * Keyless availability check via YouTube oEmbed — used when videos.list is unusable.
+ * Returns null when the answer is unknown (rate limit, server or network error).
+ */
+async function fetchOembed(videoId: string): Promise<{
+  title: string;
+  description: string;
+  channelTitle?: string;
+  thumbnailUrl: string;
+  durationSeconds: number | null;
+  available: boolean;
+} | null> {
+  const url = `https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(youtubeWatchUrl(videoId))}`;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 10_000);
+  try {
+    const res = await fetch(url, { signal: ctrl.signal });
+    if (res.ok) {
+      const body = (await res.json().catch(() => ({}))) as { title?: string; author_name?: string };
+      return {
+        title: body.title ?? '',
+        description: '',
+        channelTitle: body.author_name,
+        thumbnailUrl: youtubeThumbUrl(videoId),
+        durationSeconds: null,
+        available: true,
+      };
+    }
+    // 401 = embedding disabled, 400/403/404 = removed, private or invalid id.
+    if ([400, 401, 403, 404].includes(res.status)) {
+      return {
+        title: '',
+        description: '',
+        thumbnailUrl: youtubeThumbUrl(videoId),
+        durationSeconds: null,
+        available: false,
+      };
+    }
+    return null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 export type SearchFilmmakingYoutubeOpts = {
@@ -312,6 +381,7 @@ export async function fetchYoutubeVideoMetadata(
       watchUrl: youtubeWatchUrl(id),
       embedUrl: youtubeEmbedUrl(id),
       available: false,
+      checked: false,
     };
   }
   return {
@@ -326,6 +396,7 @@ export async function fetchYoutubeVideoMetadata(
     watchUrl: youtubeWatchUrl(id),
     embedUrl: youtubeEmbedUrl(id),
     available: d.available,
+    checked: true,
   };
 }
 
@@ -349,6 +420,7 @@ export async function fetchFilmmakingYoutubeVideos(
         watchUrl: youtubeWatchUrl(videoId),
         embedUrl: youtubeEmbedUrl(videoId),
         available: false,
+        checked: false,
       };
     }
     return {
@@ -363,6 +435,7 @@ export async function fetchFilmmakingYoutubeVideos(
       watchUrl: youtubeWatchUrl(videoId),
       embedUrl: youtubeEmbedUrl(videoId),
       available: d.available,
+      checked: true,
     };
   });
 }

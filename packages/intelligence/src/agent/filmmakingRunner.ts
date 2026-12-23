@@ -729,7 +729,8 @@ async function runAvailability(
   for (const video of approved) {
     checkStop();
     const meta = byId.get(video.externalVideoId);
-    if (!meta || !meta.available) {
+    if (!meta?.checked) continue;
+    if (!meta.available) {
       await prisma.filmmakingVideo.update({
         where: { id: video.id },
         data: {
