@@ -32,8 +32,7 @@ function readStored(): { token: string | null; admin: AdminSession | null } {
 }
 
 export const useAuthStore = create<AuthState>((set) => ({
-  token: null,
-  admin: null,
+  ...(typeof window !== 'undefined' ? readStored() : { token: null, admin: null }),
   loginOpen: false,
   setLoginOpen: (open) => set({ loginOpen: open }),
   setSession: (token, admin) => {

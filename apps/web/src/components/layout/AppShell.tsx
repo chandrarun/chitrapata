@@ -7,6 +7,7 @@ import { Footer } from './Footer.tsx';
 import { Header } from './Header.tsx';
 import { MobileNavigation } from './MobileNavigation.tsx';
 import { useAuthStore } from '../../stores/authStore.ts';
+import { trackPageView } from '../../lib/analytics.ts';
 
 function isTypingTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) {
@@ -35,6 +36,10 @@ export function AppShell() {
   const closeSearch = useCallback(() => {
     setSearchOpen(false);
   }, []);
+
+  useEffect(() => {
+    trackPageView(pathname);
+  }, [pathname]);
 
   useEffect(() => {
     const id = decodeURIComponent(hash.replace(/^#/, ''));

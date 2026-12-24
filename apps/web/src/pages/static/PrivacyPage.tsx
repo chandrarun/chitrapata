@@ -23,7 +23,21 @@ export default function PrivacyPage() {
           <Section title="Summary">
             <p>
               Public browsing does not require an account, and Chitrapata does not use advertising or
-              analytics trackers. We do not sell personal data.
+              third-party analytics trackers. We do not sell personal data.
+            </p>
+          </Section>
+
+          <Section title="Usage statistics">
+            <p>
+              To understand which parts of the site are useful, Chitrapata records anonymous usage
+              statistics on its own servers: the pages you open, how long they stay on screen, the
+              site you came from, your device type, browser, and site language. These are linked
+              only to a random identifier created in your browser — not to your name, account, or IP
+              address — and are not shared with anyone. Records are deleted after about 13 months.
+            </p>
+            <p>
+              If your browser sends a Do Not Track or Global Privacy Control signal, no statistics
+              are recorded. Clearing your browser&apos;s site data also resets the identifier.
             </p>
           </Section>
 
@@ -36,6 +50,7 @@ export default function PrivacyPage() {
               </li>
               <li>films you mark as favourites;</li>
               <li>whether you dismissed the &quot;install app&quot; prompt;</li>
+              <li>a random identifier used only for the anonymous usage statistics above;</li>
               <li>for administrators only, the login session token.</li>
             </ul>
             <p>

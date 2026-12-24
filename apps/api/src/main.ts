@@ -24,6 +24,7 @@ import { adminNewsAgentRouter } from './routes/adminNewsAgent.js';
 import { adminAgentsRouter } from './routes/adminAgents.js';
 import { notificationsRouter } from './routes/notifications.js';
 import { filmmakingRouter } from './routes/filmmaking.js';
+import { analyticsRouter, adminAnalyticsRouter, pruneAnalytics } from './routes/analytics.js';
 import { authRouter, ensureDefaultAdmin } from './routes/auth.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { requireAdmin, requireAdminForMutations } from './middleware/auth.js';
@@ -100,6 +101,7 @@ app.use('/api/admin/filmmaking', requireAdmin, adminFilmmakingRouter);
 app.use('/api/admin/news-agent', requireAdmin, adminNewsAgentRouter);
 app.use('/api/admin/agents', requireAdmin, adminAgentsRouter);
 app.use('/api/admin/notifications', requireAdmin, notificationsRouter);
+app.use('/api/admin/analytics', requireAdmin, adminAnalyticsRouter);
 app.use('/api/admin', requireAdmin, adminRouter);
 
 app.use('/api/movies', moviesRouter);
@@ -113,6 +115,7 @@ app.use('/api/intelligence', requireAdminForMutations, intelligenceRouter);
 app.use('/api/theatres', theatresRouter);
 app.use('/api/scripts', scriptsRouter);
 app.use('/api/filmmaking', filmmakingRouter);
+app.use('/api/analytics', analyticsRouter);
 
 const dailyFired = new Set<string>();
 
@@ -334,6 +337,10 @@ async function boot() {
     console.error('[agents] Failed to ensure agent configurations (API continues)', e);
   }
   scheduleIntelligenceRuns();
+  const prune = () =>
+    void pruneAnalytics().catch((e) => console.warn('[analytics] prune failed', e));
+  prune();
+  setInterval(prune, 24 * 60 * 60 * 1000);
   try {
     scheduleNewsAgentRuns(prisma);
   } catch (e) {

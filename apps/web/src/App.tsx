@@ -29,6 +29,7 @@ const AdminPersonPhotosPage = lazy(() => import('./pages/admin/AdminPersonPhotos
 const IntelligenceCenterPage = lazy(() => import('./pages/admin/IntelligenceCenterPage.tsx'));
 const AgentManagementPage = lazy(() => import('./pages/admin/AgentManagementPage.tsx'));
 const SocialIntelligencePage = lazy(() => import('./pages/admin/SocialIntelligencePage.tsx'));
+const AdminAnalyticsPage = lazy(() => import('./pages/admin/AdminAnalyticsPage.tsx'));
 const FilmmakingHubPage = lazy(() => import('./pages/filmmaking/FilmmakingHubPage.tsx'));
 const FilmmakingDepartmentPage = lazy(() => import('./pages/filmmaking/FilmmakingDepartmentPage.tsx'));
 const FilmmakingVideoPage = lazy(() => import('./pages/filmmaking/FilmmakingVideoPage.tsx'));
@@ -122,6 +123,14 @@ export default function App() {
               element={
                 <RequireAdmin>
                   <IntelligenceCenterPage />
+                </RequireAdmin>
+              }
+            />
+            <Route
+              path="admin/analytics"
+              element={
+                <RequireAdmin>
+                  <AdminAnalyticsPage />
                 </RequireAdmin>
               }
             />

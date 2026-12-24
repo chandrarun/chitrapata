@@ -92,6 +92,12 @@ export function Header({ onOpenSearch }: HeaderProps) {
                 Admin
               </Link>
               <Link
+                to="/admin/analytics"
+                className="hidden h-10 items-center rounded-full border border-border px-3 text-sm font-medium text-muted transition hover:border-accent/40 hover:text-text md:inline-flex"
+              >
+                Analytics
+              </Link>
+              <Link
                 to="/admin/intelligence"
                 className="inline-flex h-10 max-w-[9.5rem] items-center truncate rounded-full border border-accent/40 bg-accent/10 px-3 text-sm font-medium text-accent transition hover:bg-accent/20"
               >
