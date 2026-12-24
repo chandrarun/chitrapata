@@ -8,6 +8,7 @@ import { Header } from './Header.tsx';
 import { MobileNavigation } from './MobileNavigation.tsx';
 import { useAuthStore } from '../../stores/authStore.ts';
 import { trackPageView } from '../../lib/analytics.ts';
+import { useServerStatusStore } from '../../stores/serverStatusStore.ts';
 
 function isTypingTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) {
@@ -25,6 +26,7 @@ export function AppShell() {
   const [searchOpen, setSearchOpen] = useState(false);
   const { pathname, hash } = useLocation();
   const hydrate = useAuthStore((s) => s.hydrate);
+  const serverWaking = useServerStatusStore((s) => s.slowRequests > 0);
 
   useEffect(() => {
     hydrate();
@@ -83,6 +85,14 @@ export function AppShell() {
       </a>
 
       <Header onOpenSearch={openSearch} />
+      {serverWaking ? (
+        <div
+          role="status"
+          className="border-b border-accent/30 bg-accent/10 px-4 py-2 text-center text-xs text-accent"
+        >
+          Starting up the server — the first visit after a quiet spell can take up to a minute…
+        </div>
+      ) : null}
 
       <main id="main" className="flex-1">
         <Outlet context={{ openSearch }} />

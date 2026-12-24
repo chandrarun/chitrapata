@@ -19,9 +19,10 @@ async function withFallback<T>(path: string, fallback: () => Promise<T>): Promis
   try {
     return await apiGet<T>(path);
   } catch (err) {
-    if (import.meta.env.DEV) {
-      console.warn(`[api fallback] ${path}`, err instanceof ApiClientError ? err.message : err);
-    }
+    // Sample data is only for local development without an API. In production, surface the
+    // error so pages show their retry state instead of passing off fake data as real.
+    if (import.meta.env.PROD) throw err;
+    console.warn(`[api fallback] ${path}`, err instanceof ApiClientError ? err.message : err);
     return fallback();
   }
 }
