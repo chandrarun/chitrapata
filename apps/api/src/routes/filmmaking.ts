@@ -87,13 +87,22 @@ function normalizePublicSort(sort: string): 'recommended' | 'newest' {
   return 'recommended';
 }
 
-async function approvedCountForDepartment(departmentId: string): Promise<number> {
+async function approvedCountForDepartment(
+  departmentId: string,
+  language?: LearningLanguage,
+): Promise<number> {
   return prisma.filmmakingVideo.count({
     where: {
       status: 'APPROVED',
       departments: { some: { departmentId } },
+      ...(language ? { language } : {}),
     },
   });
+}
+
+function languageQuery(value: unknown): LearningLanguage | undefined {
+  const lang = typeof value === 'string' ? value.trim().toUpperCase() : '';
+  return LEARNING_LANGUAGES.has(lang) ? (lang as LearningLanguage) : undefined;
 }
 
 function buildApprovedWhere(opts: {
@@ -143,8 +152,9 @@ function orderByForSort(
   return [{ sortOrder: 'asc' }, { createdAt: 'asc' }];
 }
 
-filmmakingRouter.get('/departments', async (_req, res, next) => {
+filmmakingRouter.get('/departments', async (req, res, next) => {
   try {
+    const language = languageQuery(req.query.language);
     const rows = await prisma.filmmakingDepartment.findMany({
       where: { isActive: true },
       orderBy: { displayOrder: 'asc' },
@@ -163,7 +173,7 @@ filmmakingRouter.get('/departments', async (_req, res, next) => {
     const withCounts = await Promise.all(
       rows.map(async (d) => ({
         ...d,
-        approvedCount: await approvedCountForDepartment(d.id),
+        approvedCount: await approvedCountForDepartment(d.id, language),
       })),
     );
     res.json({ data: withCounts.filter((d) => d.approvedCount > 0) });
@@ -200,7 +210,7 @@ filmmakingRouter.get('/departments/:slug', async (req, res, next) => {
       },
     });
     if (!dept) throw new HttpError(404, 'Department not found');
-    const approvedCount = await approvedCountForDepartment(dept.id);
+    const approvedCount = await approvedCountForDepartment(dept.id, languageQuery(req.query.language));
     res.json({ data: { ...dept, approvedCount } });
   } catch (err) {
     next(err);

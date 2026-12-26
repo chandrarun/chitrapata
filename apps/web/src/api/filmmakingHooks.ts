@@ -92,19 +92,25 @@ function qs(params: Record<string, string | undefined>): string {
 
 // ── Public hooks ────────────────────────────────────────────────────────────
 
-export function useFilmmakingDepartments() {
+export function useFilmmakingDepartments(language?: string) {
   return useQuery({
-    queryKey: ['filmmaking', 'departments'],
-    queryFn: () => apiGet<{ data: FilmmakingDepartmentSummary[] }>('/filmmaking/departments'),
+    queryKey: ['filmmaking', 'departments', language ?? ''],
+    queryFn: () =>
+      apiGet<{ data: FilmmakingDepartmentSummary[] }>(
+        `/filmmaking/departments${qs({ language })}`,
+      ),
     staleTime: 60_000,
     retry: 0,
   });
 }
 
-export function useFilmmakingDepartment(slug?: string) {
+export function useFilmmakingDepartment(slug?: string, language?: string) {
   return useQuery({
-    queryKey: ['filmmaking', 'department', slug],
-    queryFn: () => apiGet<{ data: FilmmakingDepartmentDetail }>(`/filmmaking/departments/${slug}`),
+    queryKey: ['filmmaking', 'department', slug, language ?? ''],
+    queryFn: () =>
+      apiGet<{ data: FilmmakingDepartmentDetail }>(
+        `/filmmaking/departments/${slug}${qs({ language })}`,
+      ),
     enabled: Boolean(slug),
     staleTime: 60_000,
     retry: 0,
@@ -169,6 +175,7 @@ export type FilmmakingAdminVideo = {
   videoUrl: string | null;
   embedUrl: string | null;
   description?: string | null;
+  language: string;
   sortOrder: number;
   departments: { id: string; code: string; slug: string; nameEn: string }[];
   createdAt?: string | null;
@@ -205,7 +212,17 @@ export type FilmmakingVideoPatch = {
   channelUrl?: string | null;
   description?: string | null;
   departmentId?: string;
+  language?: FilmmakingLanguage;
 };
+
+/** Languages admins can tag a tutorial with. */
+export const FILMMAKING_LANGUAGES = [
+  { value: 'ENGLISH', label: 'English' },
+  { value: 'KANNADA', label: 'Kannada' },
+  { value: 'TELUGU', label: 'Telugu' },
+] as const;
+
+export type FilmmakingLanguage = (typeof FILMMAKING_LANGUAGES)[number]['value'];
 
 const ADMIN_KEY = ['admin', 'filmmaking'] as const;
 
@@ -255,6 +272,7 @@ export function useAddFilmmakingLink() {
       title: string;
       channelName?: string;
       description?: string;
+      language: FilmmakingLanguage;
       publish: boolean;
     }) => apiPost<{ data: FilmmakingAdminVideo }>('/admin/filmmaking/videos/submit', body),
     onSuccess: invalidate,

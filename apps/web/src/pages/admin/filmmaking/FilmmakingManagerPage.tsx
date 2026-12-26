@@ -17,8 +17,10 @@ import {
   useReorderFilmmakingVideos,
   useSetFilmmakingVideoStatus,
   useUploadFilmmakingVideo,
+  FILMMAKING_LANGUAGES,
   type FilmmakingAdminDepartment,
   type FilmmakingAdminVideo,
+  type FilmmakingLanguage,
   type FilmmakingStatusAction,
 } from '../../../api/filmmakingHooks.ts';
 import { ApiClientError } from '../../../api/client.ts';
@@ -61,6 +63,44 @@ function platformLabel(platform: string): string {
   if (platform === 'UPLOAD') return 'Uploaded';
   if (platform === 'VIMEO') return 'Vimeo';
   return 'YouTube';
+}
+
+function languageLabel(language: string): string {
+  return (
+    FILMMAKING_LANGUAGES.find((l) => l.value === language)?.label ??
+    language.charAt(0) + language.slice(1).toLowerCase()
+  );
+}
+
+function toFilmmakingLanguage(language: string): FilmmakingLanguage {
+  return FILMMAKING_LANGUAGES.some((l) => l.value === language)
+    ? (language as FilmmakingLanguage)
+    : 'ENGLISH';
+}
+
+function LanguageSelect({
+  value,
+  onChange,
+}: {
+  value: FilmmakingLanguage;
+  onChange: (value: FilmmakingLanguage) => void;
+}) {
+  return (
+    <label className="text-xs text-muted">
+      Video language
+      <select
+        value={value}
+        onChange={(e) => onChange(e.target.value as FilmmakingLanguage)}
+        className={cn(inputClass, 'mt-1')}
+      >
+        {FILMMAKING_LANGUAGES.map((l) => (
+          <option key={l.value} value={l.value}>
+            {l.label}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
 }
 
 function errorMessage(err: unknown, fallback: string): string {
@@ -600,7 +640,7 @@ function TutorialRow({
               {statusLabel(video.status)}
             </span>
             <span className="text-[10px] uppercase tracking-wider text-muted">
-              {platformLabel(video.platform)}
+              {platformLabel(video.platform)} · {languageLabel(video.language)}
             </span>
           </div>
           <p className="mt-1 line-clamp-2 text-sm font-semibold">{video.title}</p>
@@ -676,6 +716,7 @@ function EditTutorialForm({
   const [channelUrl, setChannelUrl] = useState(video.channelUrl ?? '');
   const [description, setDescription] = useState(video.description ?? '');
   const [targetDept, setTargetDept] = useState(departmentId);
+  const [language, setLanguage] = useState(toFilmmakingLanguage(video.language));
   const [message, setMessage] = useState<string | null>(null);
 
   const onSave = async (e: FormEvent) => {
@@ -688,6 +729,7 @@ function EditTutorialForm({
         channelName: channelName.trim() || null,
         channelUrl: channelUrl.trim() || null,
         description: description.trim() || null,
+        language,
         ...(targetDept !== departmentId ? { departmentId: targetDept } : {}),
       });
       onDone();
@@ -756,7 +798,8 @@ function EditTutorialForm({
           <span className="mt-1 block text-[11px]">It will be added to the end of that department.</span>
         ) : null}
       </label>
-      <div className="flex items-end gap-2">
+      <LanguageSelect value={language} onChange={setLanguage} />
+      <div className="flex items-end gap-2 sm:col-span-2">
         <button
           type="submit"
           disabled={!title.trim() || patch.isPending}
@@ -792,6 +835,7 @@ function AddTutorialForm({
   const [title, setTitle] = useState('');
   const [channelName, setChannelName] = useState('');
   const [description, setDescription] = useState('');
+  const [language, setLanguage] = useState<FilmmakingLanguage>('ENGLISH');
   const [publish, setPublish] = useState(true);
   const [videoFile, setVideoFile] = useState<File | null>(null);
   const [thumbFile, setThumbFile] = useState<File | null>(null);
@@ -840,6 +884,7 @@ function AddTutorialForm({
           title: title.trim(),
           channelName: channelName.trim() || undefined,
           description: description.trim() || undefined,
+          language,
           publish,
         });
       } else {
@@ -855,6 +900,7 @@ function AddTutorialForm({
         form.set('title', title.trim());
         if (channelName.trim()) form.set('channelName', channelName.trim());
         if (description.trim()) form.set('description', description.trim());
+        form.set('language', language);
         form.set('publish', publish ? 'true' : 'false');
         form.set('video', videoFile);
         if (thumbFile) form.set('thumbnail', thumbFile);
@@ -1001,6 +1047,7 @@ function AddTutorialForm({
             ))}
           </select>
         </label>
+        <LanguageSelect value={language} onChange={setLanguage} />
         <label className="text-xs text-muted sm:col-span-2">
           Description (optional)
           <textarea

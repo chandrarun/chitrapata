@@ -6,6 +6,11 @@ import { EmptyState } from '../../components/common/EmptyState.tsx';
 import { VideoLibraryCard } from '../../components/filmmaking/VideoLibraryCard.tsx';
 import { FilmmakingVideoModal } from '../../components/filmmaking/FilmmakingVideoModal.tsx';
 import {
+  LanguageFilter,
+  languageName,
+  parseLanguageParam,
+} from '../../components/filmmaking/LanguageFilter.tsx';
+import {
   useFilmmakingDepartment,
   useFilmmakingDepartmentVideos,
   useFilmmakingDepartments,
@@ -23,6 +28,7 @@ export default function FilmmakingDepartmentPage() {
   const [params, setParams] = useSearchParams();
   const search = params.get('q') ?? '';
   const topic = params.get('topic') ?? '';
+  const language = parseLanguageParam(params.get('language'));
   const sort = params.get('sort') === 'newest' ? 'newest' : 'recommended';
   const page = Math.max(1, Number(params.get('page') || '1') || 1);
   const [topicsOpen, setTopicsOpen] = useState(Boolean(topic));
@@ -30,13 +36,14 @@ export default function FilmmakingDepartmentPage() {
   const [searchDraft, setSearchDraft] = useState(search);
   const [activeVideo, setActiveVideo] = useState<FilmmakingVideoCard | null>(null);
 
-  const deptQuery = useFilmmakingDepartment(slug);
-  const deptsQuery = useFilmmakingDepartments();
+  const deptQuery = useFilmmakingDepartment(slug, language || undefined);
+  const deptsQuery = useFilmmakingDepartments(language || undefined);
   const videosQuery = useFilmmakingDepartmentVideos(slug, {
     page: String(page),
     limit: String(PAGE_SIZE),
     search: search || undefined,
     topic: topic || undefined,
+    language: language || undefined,
     sort,
   });
   const modalVideoQuery = useFilmmakingVideo(activeVideo?.slug);
@@ -77,7 +84,7 @@ export default function FilmmakingDepartmentPage() {
               {otherDepts.map((d) => (
                 <li key={d.id} className="shrink-0">
                   <Link
-                    to={`/filmmaking/${d.slug}`}
+                    to={`/filmmaking/${d.slug}${language ? `?language=${language.toLowerCase()}` : ''}`}
                     className={cn(
                       'inline-flex rounded-full border px-3 py-1.5 text-xs transition',
                       d.slug === slug
@@ -160,6 +167,12 @@ export default function FilmmakingDepartmentPage() {
               ))}
             </div>
 
+            <LanguageFilter
+              className="mt-3"
+              value={language}
+              onChange={(value) => setFilter('language', value.toLowerCase())}
+            />
+
             {dept.topics.length > 0 ? (
               <div className="mt-4">
                 <button
@@ -221,10 +234,19 @@ export default function FilmmakingDepartmentPage() {
               </div>
             ) : !videos?.items.length ? (
               <div className="mt-10">
-                <EmptyState
-                  title="No videos yet"
-                  description="Tutorials for this department will appear here."
-                />
+                {language ? (
+                  <EmptyState
+                    title={`No ${languageName(language)} tutorials here yet`}
+                    description="Try another language or show all languages."
+                    actionLabel="Show all languages"
+                    onAction={() => setFilter('language', '')}
+                  />
+                ) : (
+                  <EmptyState
+                    title="No videos yet"
+                    description="Tutorials for this department will appear here."
+                  />
+                )}
               </div>
             ) : (
               <>

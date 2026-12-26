@@ -8,6 +8,8 @@ export interface DepartmentCardProps {
   description?: string | null;
   approvedCount?: number | null;
   icon?: string | null;
+  /** Carried into the department link as `?language=` when set. */
+  language?: string;
   className?: string;
 }
 
@@ -17,6 +19,7 @@ export function DepartmentCard({
   description,
   approvedCount,
   icon,
+  language,
   className,
 }: DepartmentCardProps) {
   const countLabel =
@@ -28,7 +31,7 @@ export function DepartmentCard({
 
   return (
     <Link
-      to={`/filmmaking/${slug}`}
+      to={`/filmmaking/${slug}${language ? `?language=${language.toLowerCase()}` : ''}`}
       className={cn(
         'group flex flex-col justify-between rounded-2xl border border-border bg-surface p-6 transition duration-200',
         'hover:border-accent/50 hover:bg-surface-2/80',

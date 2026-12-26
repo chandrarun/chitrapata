@@ -171,6 +171,15 @@ const LEARNING_LANGUAGES = new Set([
   'OTHER',
 ]);
 
+type LearningLanguage = 'ENGLISH' | 'KANNADA' | 'HINDI' | 'TELUGU' | 'TAMIL' | 'MALAYALAM' | 'OTHER';
+
+function languageFrom(value: unknown): LearningLanguage {
+  const lang = typeof value === 'string' ? value.trim().toUpperCase() : '';
+  if (!lang) return 'ENGLISH';
+  if (!LEARNING_LANGUAGES.has(lang)) throw new HttpError(400, 'Unsupported video language');
+  return lang as LearningLanguage;
+}
+
 const SOURCE_TYPES = new Set([
   'OFFICIAL_INDUSTRY',
   'FILM_SCHOOL',
@@ -362,6 +371,7 @@ adminFilmmakingRouter.post('/videos/submit', async (req, res, next) => {
         channelUrl,
         durationSeconds,
         publishedAt,
+        language: languageFrom(body.language),
         contentType: 'TUTORIAL',
         isEducational: true,
         status: publish ? 'APPROVED' : 'PENDING_REVIEW',
@@ -435,6 +445,7 @@ adminFilmmakingRouter.post(
           thumbnailUrl: thumbFile ? uploadPublicPath(thumbFile.filename) : null,
           channelName: optionalText(body.channelName, 120),
           channelUrl: optionalText(body.channelUrl, 300),
+          language: languageFrom(body.language),
           contentType: 'TUTORIAL',
           isEducational: true,
           status: publish ? 'APPROVED' : 'PENDING_REVIEW',
@@ -616,9 +627,7 @@ adminFilmmakingRouter.patch('/videos/:id', async (req, res, next) => {
     if (body.contentType != null && CONTENT_TYPES.has(body.contentType)) {
       data.contentType = body.contentType;
     }
-    if (body.language != null && LEARNING_LANGUAGES.has(body.language)) {
-      data.language = body.language;
-    }
+    if (body.language != null) data.language = languageFrom(body.language);
     if (body.embedUrl != null) data.embedUrl = String(body.embedUrl);
 
     const video = await prisma.filmmakingVideo.update({
