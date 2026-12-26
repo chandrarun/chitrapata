@@ -1,6 +1,6 @@
 # Chitrapata AI Cinema Intelligence — Phase 3 Architecture
 
-> **Production ops agents live elsewhere.** The live News, Monthly, Daily, Full Movie, Filmmaking, and Social runners are in `@chitrapata/intelligence`, operated from **Admin → Run Agents** (`/admin/intelligence`) and **Agent Management** (`/admin/agents`). The `src/ai/jobs` registry below is a **legacy mock/demo stub** — all jobs are `enabled: false` and must not be treated as the production agent surface (see feature `012-intelligence-center-ops`).
+> **Production ops agents live elsewhere.** The live News, Monthly, Daily, Full Movie, Filmmaking, and Social runners are in `@chitrapata/intelligence`, operated from **Admin → Agentic** (`/admin/agentic`, with a Run & review tab and an On / off settings tab). The `src/ai/jobs` registry below is a **legacy mock/demo stub** — all jobs are `enabled: false` and must not be treated as the production agent surface (see feature `012-intelligence-center-ops`).
 
 Phase 3 introduces a self-contained TypeScript module under `src/ai/` for cinema intelligence workflows. It runs entirely in mock/demo mode today and is designed to migrate into a dedicated NestJS worker at `apps/agent` without rewriting domain logic.
 

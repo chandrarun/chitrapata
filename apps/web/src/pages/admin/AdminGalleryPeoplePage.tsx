@@ -89,11 +89,8 @@ export default function AdminGalleryPeoplePage() {
             <Link to="/admin/scripts" className="text-muted hover:text-accent">
               Scripts
             </Link>
-            <Link to="/admin/intelligence" className="text-muted hover:text-accent">
-              Run Agents
-            </Link>
-            <Link to="/admin/agents" className="text-muted hover:text-accent">
-              Agents
+            <Link to="/admin/agentic" className="text-muted hover:text-accent">
+              Agentic
             </Link>
           </div>
         </div>

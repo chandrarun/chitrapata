@@ -629,7 +629,11 @@ adminRouter.patch('/movies/:slug', async (req, res, next) => {
       if (body.trailerUrl !== undefined) {
         const url = (body.trailerUrl || '').trim();
         const existingTrailer = await tx.video.findFirst({
-          where: { movieId: movie.id, type: VideoType.TRAILER },
+          where: {
+            movieId: movie.id,
+            type: VideoType.TRAILER,
+            reviewStatus: { not: VideoReviewStatus.REJECTED },
+          },
           orderBy: { createdAt: 'asc' },
         });
         if (!url) {
@@ -1049,6 +1053,71 @@ adminRouter.post('/movies/:slug/full-movie/:videoId/reject', async (req, res, ne
       orderBy: { createdAt: 'desc' },
     });
     res.json({ data: { videos } });
+  } catch (err) {
+    next(err);
+  }
+});
+
+const TRAILER_TYPES = [VideoType.TRAILER, VideoType.TEASER];
+
+adminRouter.get('/trailers/pending', async (_req, res, next) => {
+  try {
+    const where = { type: { in: TRAILER_TYPES }, reviewStatus: VideoReviewStatus.PENDING };
+    const [total, data] = await Promise.all([
+      prisma.video.count({ where }),
+      prisma.video.findMany({
+        where,
+        orderBy: { createdAt: 'desc' },
+        take: 50,
+        select: {
+          id: true,
+          titleEn: true,
+          url: true,
+          thumbnailUrl: true,
+          channelTitle: true,
+          reviewNote: true,
+          discoveredAt: true,
+          movie: {
+            select: { slug: true, titleEn: true, year: true, publicationStatus: true },
+          },
+        },
+      }),
+    ]);
+    res.json({ data, total });
+  } catch (err) {
+    next(err);
+  }
+});
+
+adminRouter.post('/trailers/approve-all', async (_req, res, next) => {
+  try {
+    const result = await prisma.video.updateMany({
+      where: { type: { in: TRAILER_TYPES }, reviewStatus: VideoReviewStatus.PENDING },
+      data: { reviewStatus: VideoReviewStatus.APPROVED, reviewedAt: new Date() },
+    });
+    res.json({ data: { approved: result.count } });
+  } catch (err) {
+    next(err);
+  }
+});
+
+adminRouter.post('/trailers/:id/:decision', async (req, res, next) => {
+  try {
+    const decision = req.params.decision;
+    if (decision !== 'approve' && decision !== 'reject') throw new HttpError(404, 'Not found');
+    const video = await prisma.video.findFirst({
+      where: { id: req.params.id, type: { in: TRAILER_TYPES } },
+    });
+    if (!video) throw new HttpError(404, 'Trailer not found');
+    const updated = await prisma.video.update({
+      where: { id: video.id },
+      data: {
+        reviewStatus:
+          decision === 'approve' ? VideoReviewStatus.APPROVED : VideoReviewStatus.REJECTED,
+        reviewedAt: new Date(),
+      },
+    });
+    res.json({ data: updated });
   } catch (err) {
     next(err);
   }

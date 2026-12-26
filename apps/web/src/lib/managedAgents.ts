@@ -18,26 +18,26 @@ export type ManagedAgentId = (typeof AGENT_IDS)[keyof typeof AGENT_IDS];
 
 /** Canonical display names — keep in sync with packages/intelligence agentRegistry. */
 export const AGENT_LABELS: Record<ManagedAgentId, string> = {
-  [AGENT_IDS.CINEMA_MONTHLY]: 'Cinema Intelligence (Monthly)',
-  [AGENT_IDS.CINEMA_DAILY]: 'Cinema Intelligence (Daily)',
+  [AGENT_IDS.CINEMA_MONTHLY]: 'Agentic (Monthly)',
+  [AGENT_IDS.CINEMA_DAILY]: 'Agentic (Daily)',
   [AGENT_IDS.NEWS]: 'News Agent',
-  [AGENT_IDS.FULL_MOVIE]: 'Full Movie Agent',
-  [AGENT_IDS.FILMMAKING]: 'Filmmaking Learning Hub Agent',
-  [AGENT_IDS.SOCIAL_HEALTH]: 'Social Account Health',
-  [AGENT_IDS.SOCIAL_DISCOVERY]: 'Social Discovery & Reverify',
-  [AGENT_IDS.YOUTUBE_SCRAPER]: 'YouTube URL Scraper',
+  [AGENT_IDS.FULL_MOVIE]: 'Full Movie Finder',
+  [AGENT_IDS.FILMMAKING]: 'Filmmaking Tutorials',
+  [AGENT_IDS.SOCIAL_HEALTH]: 'Social Links Health Check',
+  [AGENT_IDS.SOCIAL_DISCOVERY]: 'Social Links Finder',
+  [AGENT_IDS.YOUTUBE_SCRAPER]: 'YouTube Scraper (local only)',
 };
 
 /** Where each agent is run from in the admin UI. */
 export const AGENT_RUN_PATH: Record<ManagedAgentId, string> = {
-  [AGENT_IDS.CINEMA_MONTHLY]: '/admin/intelligence#agent-cinema-intelligence-monthly',
-  [AGENT_IDS.CINEMA_DAILY]: '/admin/intelligence#agent-cinema-intelligence-daily',
-  [AGENT_IDS.NEWS]: '/admin/intelligence#agent-news-agent',
-  [AGENT_IDS.FULL_MOVIE]: '/admin/intelligence#agent-full-movie-agent',
+  [AGENT_IDS.CINEMA_MONTHLY]: '/admin/agentic#agent-cinema-intelligence-monthly',
+  [AGENT_IDS.CINEMA_DAILY]: '/admin/agentic#agent-cinema-intelligence-daily',
+  [AGENT_IDS.NEWS]: '/admin/agentic#agent-news-agent',
+  [AGENT_IDS.FULL_MOVIE]: '/admin/agentic#agent-full-movie-agent',
   [AGENT_IDS.FILMMAKING]: '/admin/filmmaking/agent',
   [AGENT_IDS.SOCIAL_HEALTH]: '/admin/social',
   [AGENT_IDS.SOCIAL_DISCOVERY]: '/admin/social',
-  [AGENT_IDS.YOUTUBE_SCRAPER]: '/admin/intelligence#agent-youtube-url-scraper',
+  [AGENT_IDS.YOUTUBE_SCRAPER]: '/admin/agentic#agent-youtube-url-scraper',
 };
 
 export function agentDomId(agentId: string): string {

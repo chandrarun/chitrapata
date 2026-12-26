@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AppShell } from './components/layout/AppShell.tsx';
 import { Skeleton } from './components/common/Skeleton.tsx';
 import { RequireAdmin } from './components/auth/RequireAdmin.tsx';
@@ -26,8 +26,7 @@ const AdminMoviesPage = lazy(() => import('./pages/admin/AdminMoviesPage.tsx'));
 const AdminMovieEditPage = lazy(() => import('./pages/admin/AdminMovieEditPage.tsx'));
 const AdminGalleryPeoplePage = lazy(() => import('./pages/admin/AdminGalleryPeoplePage.tsx'));
 const AdminPersonPhotosPage = lazy(() => import('./pages/admin/AdminPersonPhotosPage.tsx'));
-const IntelligenceCenterPage = lazy(() => import('./pages/admin/IntelligenceCenterPage.tsx'));
-const AgentManagementPage = lazy(() => import('./pages/admin/AgentManagementPage.tsx'));
+const AgenticPage = lazy(() => import('./pages/admin/AgenticPage.tsx'));
 const SocialIntelligencePage = lazy(() => import('./pages/admin/SocialIntelligencePage.tsx'));
 const AdminAnalyticsPage = lazy(() => import('./pages/admin/AdminAnalyticsPage.tsx'));
 const FilmmakingHubPage = lazy(() => import('./pages/filmmaking/FilmmakingHubPage.tsx'));
@@ -45,6 +44,13 @@ const FilmmakingDepartmentsPage = lazy(
 const FilmmakingTopicsPage = lazy(() => import('./pages/admin/filmmaking/FilmmakingTopicsPage.tsx'));
 const FilmmakingSourcesPage = lazy(() => import('./pages/admin/filmmaking/FilmmakingSourcesPage.tsx'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage.tsx'));
+
+function RedirectToAgentic({ tab }: { tab?: 'settings' }) {
+  const { hash } = useLocation();
+  return (
+    <Navigate to={{ pathname: '/admin/agentic', search: tab ? `?tab=${tab}` : '', hash }} replace />
+  );
+}
 
 function PageFallback() {
   return (
@@ -119,26 +125,20 @@ export default function App() {
               }
             />
             <Route
-              path="admin/intelligence"
+              path="admin/agentic"
               element={
                 <RequireAdmin>
-                  <IntelligenceCenterPage />
+                  <AgenticPage />
                 </RequireAdmin>
               }
             />
+            <Route path="admin/intelligence" element={<RedirectToAgentic />} />
+            <Route path="admin/agents" element={<RedirectToAgentic tab="settings" />} />
             <Route
               path="admin/analytics"
               element={
                 <RequireAdmin>
                   <AdminAnalyticsPage />
-                </RequireAdmin>
-              }
-            />
-            <Route
-              path="admin/agents"
-              element={
-                <RequireAdmin>
-                  <AgentManagementPage />
                 </RequireAdmin>
               }
             />

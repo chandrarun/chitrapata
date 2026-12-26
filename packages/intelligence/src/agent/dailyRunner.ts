@@ -16,8 +16,10 @@ import {
   showDateTimeIst,
   parseDailyScheduleFromEnv,
 } from '../utils/ist.js';
+import { discoverAllKannadaInWindow, fillMovieDetailsFromTmdb } from '@chitrapata/database';
 import { AGENT_IDS } from './agentRegistry.js';
 import { assertAgentExecutionAllowed } from './agentExecutionGuard.js';
+import { findMissingTrailers, type TrailerFinderStats } from './trailerFinder.js';
 
 export type DailyPhase =
   | 'DAILY_RELEASE_DISCOVERY'
@@ -52,13 +54,70 @@ async function tmdbFetch<T>(pathname: string, params: Record<string, string | nu
   const url = new URL(`https://api.themoviedb.org/3${pathname}`);
   url.searchParams.set('api_key', key);
   for (const [k, v] of Object.entries(params)) url.searchParams.set(k, String(v));
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`TMDB ${pathname} failed (${res.status})`);
-  return res.json() as Promise<T>;
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`TMDB ${pathname} failed (${res.status})`);
+      return (await res.json()) as T;
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      if (attempt >= 2 || !/fetch failed|ECONNRESET|ETIMEDOUT|network/i.test(msg)) throw e;
+      await new Promise((r) => setTimeout(r, 500 * (attempt + 1)));
+    }
+  }
+}
+
+function shiftDate(ymd: string, days: number): string {
+  return new Date(Date.parse(`${ymd}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
+}
+
+function envInt(name: string, fallback: number): number {
+  const n = Number(process.env[name]);
+  return Number.isFinite(n) && n >= 0 ? Math.floor(n) : fallback;
+}
+
+/** Creates a catalogue movie from a TMDB listing; it stays hidden until an admin approves it. */
+async function createPendingMovie(
+  prisma: PrismaClient,
+  film: Pick<
+    TmdbListItem,
+    'id' | 'title' | 'original_title' | 'overview' | 'poster_path' | 'backdrop_path' | 'release_date'
+  >,
+  opts: { fallbackReleaseDate: Date | null; confidenceScore: number; upcoming?: boolean },
+) {
+  const base = slugify(film.title || film.original_title) || `tmdb-${film.id}`;
+  let slug = base;
+  let n = 1;
+  while (await prisma.movie.findUnique({ where: { slug } })) {
+    slug = `${base}-${++n}`;
+  }
+  const releaseDate = film.release_date ? new Date(film.release_date) : opts.fallbackReleaseDate;
+  const upcoming = opts.upcoming ?? (!releaseDate || releaseDate.getTime() > Date.now());
+  return prisma.movie.create({
+    data: {
+      slug,
+      tmdbId: film.id,
+      titleEn: film.title || film.original_title,
+      synopsisEn: film.overview || null,
+      posterUrl: film.poster_path ? `${IMG}/w500${film.poster_path}` : null,
+      backdropUrl: film.backdrop_path ? `${IMG}/w780${film.backdrop_path}` : null,
+      releaseDate,
+      year: releaseDate ? releaseDate.getUTCFullYear() : null,
+      language: 'kn',
+      industry: 'KANNADA_CINEMA',
+      status: upcoming ? 'READY' : 'RELEASED',
+      theatricalStatus: upcoming ? 'UPCOMING' : 'UNKNOWN',
+      verificationStatus: 'REPORTED',
+      confidenceScore: opts.confidenceScore,
+      isDemo: false,
+      publicationStatus: 'PENDING_REVIEW',
+    },
+  });
 }
 
 /**
- * Daily Release & Theatre Intelligence — ChitrapataCinemaIntelligenceAgent extension.
+ * Agentic (Daily): new/upcoming Kannada films from TMDB with cast & crew, YouTube trailers,
+ * release-date verification and theatre listings.
  * Does not fabricate showtimes. Booking platforms without authorized access → SOURCE_UNAVAILABLE.
  */
 export async function runDailyIntelligence(
@@ -95,6 +154,10 @@ export async function runDailyIntelligence(
   let updatesProposed = 0;
   let newTheatreListings = 0;
   let moviesNoLongerFound = 0;
+  const newMovieIds: string[] = [];
+  let catalogueAdded = 0;
+  let creditsFilled = 0;
+  let trailerStats: TrailerFinderStats | null = null;
 
   try {
     const tmdbSource = await ensureTmdbSource(prisma);
@@ -202,34 +265,14 @@ export async function runDailyIntelligence(
 
             let movieId = match.matchedId;
             if (!movieId && !match.requiresHumanReview) {
-              const base = slugify(film.title);
-              let slug = base;
-              let n = 1;
-              while (await prisma.movie.findUnique({ where: { slug } })) {
-                slug = `${base}-${++n}`;
-              }
-              const created = await prisma.movie.create({
-                data: {
-                  slug,
-                  tmdbId: film.id,
-                  titleEn: film.title || film.original_title,
-                  synopsisEn: film.overview || null,
-                  posterUrl: film.poster_path ? `${IMG}/w500${film.poster_path}` : null,
-                  backdropUrl: film.backdrop_path ? `${IMG}/w780${film.backdrop_path}` : null,
-                  releaseDate: film.release_date ? new Date(film.release_date) : dayStart,
-                  year: year,
-                  language: 'kn',
-                  industry: 'KANNADA_CINEMA',
-                  status: 'READY',
-                  theatricalStatus: 'UPCOMING',
-                  verificationStatus: 'REPORTED',
-                  confidenceScore: conf,
-                  isDemo: false,
-                  publicationStatus: 'PENDING_REVIEW',
-                },
+              const created = await createPendingMovie(prisma, film, {
+                fallbackReleaseDate: dayStart,
+                confidenceScore: conf,
+                upcoming: true,
               });
               movieId = created.id;
               moviesCreated += 1;
+              newMovieIds.push(created.id);
               pool.push({
                 id: created.id,
                 title: created.titleEn,
@@ -313,6 +356,108 @@ export async function runDailyIntelligence(
             },
           });
         }
+      }
+
+      // ── Catalogue: recent + upcoming Kannada films not yet in the catalogue ──
+      if (process.env.TMDB_API_KEY?.trim()) {
+        try {
+          const maxCreates = envInt('AGENTIC_NEW_MOVIES_PER_RUN', 25);
+          const list = await discoverAllKannadaInWindow({
+            gte: shiftDate(targetDate, -envInt('AGENTIC_DISCOVERY_DAYS_BACK', 60)),
+            lte: shiftDate(targetDate, envInt('AGENTIC_DISCOVERY_DAYS_AHEAD', 365)),
+            maxPages: 5,
+          });
+          const existing = await prisma.movie.findMany({
+            select: { id: true, titleEn: true, titleKn: true, tmdbId: true, imdbId: true },
+          });
+          const known = new Set(existing.map((m) => m.tmdbId).filter((id): id is number => id != null));
+          const pool = existing.map((m) => ({
+            id: m.id,
+            title: m.titleEn,
+            alternateTitles: m.titleKn ? [m.titleKn] : [],
+            tmdbId: m.tmdbId,
+            imdbId: m.imdbId,
+          }));
+          for (const film of list) {
+            if (catalogueAdded >= maxCreates) break;
+            if (known.has(film.id)) continue;
+            const classification = classifyKannadaFilm({
+              originalLanguage: film.original_language,
+              titleEn: film.title,
+            });
+            if (classification.industry !== 'KANNADA_CINEMA') continue;
+            const match = matchMovieEntity(
+              { title: film.title, alternateTitles: [film.original_title], tmdbId: film.id },
+              pool,
+            );
+            if (match.matchedId || match.requiresHumanReview) continue;
+            const created = await createPendingMovie(prisma, film, {
+              fallbackReleaseDate: null,
+              confidenceScore: scoreConfidence({ sourceType: 'STRUCTURED_DATABASE' }),
+            });
+            known.add(film.id);
+            pool.push({ id: created.id, title: created.titleEn, alternateTitles: [], tmdbId: film.id, imdbId: null });
+            newMovieIds.push(created.id);
+            catalogueAdded += 1;
+            moviesCreated += 1;
+          }
+          candidatesFound += list.length;
+        } catch (e) {
+          errors.push({ source: 'TMDB catalogue', message: e instanceof Error ? e.message : String(e) });
+        }
+
+        // ── Cast & crew: new films first, then a few existing films with no credits ──
+        try {
+          const backfill = await prisma.movie.findMany({
+            where: {
+              isDemo: false,
+              tmdbId: { not: null },
+              id: { notIn: newMovieIds },
+              cast: { none: {} },
+              crew: { none: {} },
+            },
+            orderBy: [{ releaseDate: { sort: 'desc', nulls: 'last' } }],
+            select: { id: true },
+            take: envInt('AGENTIC_CREDITS_BACKFILL_PER_RUN', 10),
+          });
+          const targets = await prisma.movie.findMany({
+            where: { id: { in: [...newMovieIds, ...backfill.map((m) => m.id)] }, tmdbId: { not: null } },
+            select: { id: true, tmdbId: true, titleEn: true },
+          });
+          for (const m of targets) {
+            try {
+              const r = await fillMovieDetailsFromTmdb(prisma, m.id, m.tmdbId!);
+              if (!r.skipped && r.cast + r.crew > 0) {
+                creditsFilled += 1;
+                moviesUpdated += 1;
+              }
+            } catch (e) {
+              errors.push({
+                source: 'TMDB credits',
+                message: `${m.titleEn}: ${e instanceof Error ? e.message : String(e)}`,
+              });
+            }
+          }
+        } catch (e) {
+          errors.push({ source: 'TMDB credits', message: e instanceof Error ? e.message : String(e) });
+        }
+      }
+
+      // ── Trailers: YouTube trailers for films without one (saved as pending) ──
+      try {
+        trailerStats = await findMissingTrailers(prisma, { priorityMovieIds: newMovieIds });
+        for (const msg of trailerStats.errors.slice(0, 10)) {
+          errors.push({ source: 'Trailers', message: msg });
+        }
+        if (trailerStats.youtubeUnavailable) {
+          errors.push({
+            source: 'YouTube',
+            message:
+              'SOURCE_UNAVAILABLE — YouTube search not usable (enable YouTube Data API v3 for YOUTUBE_API_KEY, or set GOOGLE_CSE_API_KEY + GOOGLE_CSE_CX). TMDB trailer links still checked.',
+          });
+        }
+      } catch (e) {
+        errors.push({ source: 'Trailers', message: e instanceof Error ? e.message : String(e) });
       }
     }
 
@@ -605,6 +750,13 @@ export async function runDailyIntelligence(
       moviesNoLongerFound,
       conflicts: conflictsDetected,
       pendingReview,
+      catalogueAdded,
+      creditsFilled,
+      trailersChecked: trailerStats?.checked ?? 0,
+      trailersFound: trailerStats?.found ?? 0,
+      trailersFromTmdb: trailerStats?.fromTmdb ?? 0,
+      trailersFromYoutubeSearch: trailerStats?.fromYoutubeSearch ?? 0,
+      youtubeSearches: trailerStats?.youtubeSearches ?? 0,
     };
 
     const reportMarkdown = `# Chitrapata Daily Cinema Report
@@ -622,6 +774,9 @@ export async function runDailyIntelligence(
 | Movies No Longer Found | ${moviesNoLongerFound} |
 | Conflicts | ${conflictsDetected} |
 | Pending Review | ${pendingReview} |
+| New Movies Added (pending) | ${catalogueAdded} |
+| Movies Given Cast & Crew | ${creditsFilled} |
+| Trailers Found (pending) | ${trailerStats?.found ?? 0} of ${trailerStats?.checked ?? 0} checked |
 `;
 
     await prisma.dailyAgentReport.upsert({

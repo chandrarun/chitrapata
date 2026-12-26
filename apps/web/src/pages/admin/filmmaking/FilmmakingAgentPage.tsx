@@ -81,15 +81,15 @@ export default function FilmmakingAgentPage() {
 
   return (
     <>
-      <Seo title="Filmmaking Learning Hub Agent" path="/admin/filmmaking/agent" noIndex />
+      <Seo title="Filmmaking Tutorials" path="/admin/filmmaking/agent" noIndex />
       <div className={`${container} py-10`}>
         <p className="text-xs uppercase tracking-wider text-muted">
           <Link to="/admin" className="hover:text-accent">
             Admin
           </Link>{' '}
           ·{' '}
-          <Link to="/admin/intelligence" className="hover:text-accent">
-            Run Agents
+          <Link to="/admin/agentic" className="hover:text-accent">
+            Agentic
           </Link>{' '}
           ·{' '}
           <Link to="/admin/filmmaking" className="hover:text-accent">
@@ -97,16 +97,16 @@ export default function FilmmakingAgentPage() {
           </Link>{' '}
           · Agent
         </p>
-        <h1 className="mt-1 text-3xl font-semibold">Filmmaking Learning Hub Agent</h1>
+        <h1 className="mt-1 text-3xl font-semibold">Filmmaking Tutorials</h1>
         <p className="mt-2 max-w-2xl text-sm text-muted">
-          Same agent as in Agent Management (<code className="text-xs">filmmaking-agent</code>).
+          Same agent as in Agentic (<code className="text-xs">filmmaking-agent</code>).
           Automated YouTube HTML scraping is disabled. Curate tutorials via Library URL submit.
           Classification, availability, and revalidate remain available. See
           docs/filmmaking-youtube-compliance-audit.md.
         </p>
         <p className="mt-2 text-sm">
-          <Link to="/admin/agents" className="text-accent hover:underline">
-            Agent Management →
+          <Link to="/admin/agentic?tab=settings" className="text-accent hover:underline">
+            Agentic on / off settings →
           </Link>
         </p>
 

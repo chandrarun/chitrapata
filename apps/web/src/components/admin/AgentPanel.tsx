@@ -57,17 +57,17 @@ export function AgentDisabledNotice({
         <div>
           <h3 className="font-display text-lg font-semibold">{name}</h3>
           <p className="mt-1 text-sm text-muted">
-            This agent is disabled. Enable it in Agent Management before running.
+            This agent is turned off. Turn it on in On / off settings to run it.
           </p>
           <p className="mt-1 text-[11px] text-muted">{agentId}</p>
         </div>
         <Badge variant="muted">Disabled</Badge>
       </div>
       <Link
-        to="/admin/agents"
+        to="/admin/agentic?tab=settings"
         className="mt-3 inline-block text-sm text-accent hover:underline"
       >
-        Open Agent Management →
+        Open On / off settings →
       </Link>
     </div>
   );

@@ -70,12 +70,15 @@ function scoreHit(title: string, movieTitle: string, year?: number | null): numb
   return score;
 }
 
+/** `searched` is false when the provider could not run (no key, disabled API, network error). */
+type ProviderResult = { hit: YoutubeTrailerHit | null; searched: boolean };
+
 async function searchViaYoutubeDataApi(
   title: string,
   year?: number | null,
-): Promise<YoutubeTrailerHit | null> {
+): Promise<ProviderResult> {
   const key = youtubeApiKey();
-  if (!key || youtubeDataApiDisabled) return null;
+  if (!key || youtubeDataApiDisabled) return { hit: null, searched: false };
 
   // One query per movie — search.list costs 100 quota units each
   const queries = [
@@ -87,7 +90,8 @@ async function searchViaYoutubeDataApi(
     snippet?: { title?: string; channelTitle?: string };
   };
 
-  let best: { hit: YoutubeTrailerHit; score: number } | null = null;
+  let best = null as { hit: YoutubeTrailerHit; score: number } | null;
+  let searched = false;
 
   for (const q of queries) {
     const url = new URL('https://www.googleapis.com/youtube/v3/search');
@@ -108,7 +112,7 @@ async function searchViaYoutubeDataApi(
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       console.warn(`  ⚠ YouTube API failed: ${msg.slice(0, 120)}`);
-      return best?.hit ?? null;
+      return { hit: best?.hit ?? null, searched };
     } finally {
       clearTimeout(timer);
     }
@@ -120,7 +124,11 @@ async function searchViaYoutubeDataApi(
     const msg = body.error?.message ?? '';
 
     if (res.status === 403 || res.status === 429 || body.error) {
-      if (/not been used|disabled|accessNotConfigured|are blocked|API_KEY_SERVICE_BLOCKED/i.test(msg)) {
+      if (
+        /not been used|disabled|accessNotConfigured|are blocked|API_KEY_SERVICE_BLOCKED|permission denied/i.test(
+          msg,
+        )
+      ) {
         youtubeDataApiDisabled = true;
         console.warn(
           '  ⚠ YouTube Data API search blocked/disabled on this key — falling back to Google CSE (YouTube URLs only).',
@@ -128,7 +136,7 @@ async function searchViaYoutubeDataApi(
         console.warn(
           '     Fix: Google Cloud → Credentials → API key → enable YouTube Data API v3 (or remove API restrictions).',
         );
-        return null;
+        return { hit: null, searched: false };
       }
       if (/quota|rateLimitExceeded|dailyLimitExceeded/i.test(msg) || res.status === 429) {
         const err = new Error(`YOUTUBE_QUOTA: ${msg || `HTTP ${res.status}`}`);
@@ -139,6 +147,7 @@ async function searchViaYoutubeDataApi(
       continue;
     }
 
+    searched = true;
     for (const item of body.items ?? []) {
       const videoId = item.id?.videoId;
       const snTitle = item.snippet?.title?.trim();
@@ -163,15 +172,15 @@ async function searchViaYoutubeDataApi(
     await sleep(150);
   }
 
-  return best?.hit ?? null;
+  return { hit: best?.hit ?? null, searched };
 }
 
 async function searchViaGoogleCseYoutube(
   title: string,
   year?: number | null,
-): Promise<YoutubeTrailerHit | null> {
+): Promise<ProviderResult> {
   const creds = cseCreds();
-  if (!creds) return null;
+  if (!creds) return { hit: null, searched: false };
 
   const q = `"${title}" ${year ?? ''} Kannada trailer site:youtube.com`.replace(/\s+/g, ' ').trim();
   const url = new URL('https://www.googleapis.com/customsearch/v1');
@@ -189,7 +198,7 @@ async function searchViaGoogleCseYoutube(
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     console.warn(`  ⚠ Google CSE YouTube search failed: ${msg.slice(0, 100)}`);
-    return null;
+    return { hit: null, searched: false };
   } finally {
     clearTimeout(timer);
   }
@@ -211,7 +220,7 @@ async function searchViaGoogleCseYoutube(
       throw err;
     }
     console.warn(`  ⚠ Google CSE: ${msg}`);
-    return null;
+    return { hit: null, searched: false };
   }
 
   let best: { hit: YoutubeTrailerHit; score: number } | null = null;
@@ -233,7 +242,26 @@ async function searchViaGoogleCseYoutube(
       };
     }
   }
-  return best?.hit ?? null;
+  return { hit: best?.hit ?? null, searched: true };
+}
+
+/**
+ * Like `searchYoutubeTrailer`, but `searched: false` means no provider could run, so a null
+ * hit is not evidence that the film has no trailer.
+ */
+export async function searchYoutubeTrailerDetailed(
+  title: string,
+  year?: number | null,
+): Promise<ProviderResult> {
+  if (!youtubeDataApiDisabled) {
+    const viaApi = await searchViaYoutubeDataApi(title, year);
+    if (viaApi.hit || (viaApi.searched && !youtubeDataApiDisabled)) return viaApi;
+  }
+  // API disabled/blocked, or no match from API when disabled mid-call
+  if (youtubeDataApiDisabled) {
+    return searchViaGoogleCseYoutube(title, year);
+  }
+  return { hit: null, searched: false };
 }
 
 /**
@@ -244,15 +272,37 @@ export async function searchYoutubeTrailer(
   title: string,
   year?: number | null,
 ): Promise<YoutubeTrailerHit | null> {
-  if (!youtubeDataApiDisabled) {
-    const viaApi = await searchViaYoutubeDataApi(title, year);
-    if (viaApi) return viaApi;
+  return (await searchYoutubeTrailerDetailed(title, year)).hit;
+}
+
+/**
+ * Keyless public check via YouTube oEmbed. Returns null when YouTube could not be reached.
+ */
+export async function checkYoutubeVideoAvailable(
+  videoId: string,
+): Promise<{ available: boolean; title?: string; channelTitle?: string } | null> {
+  const url = `https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(youtubeWatchUrl(videoId))}`;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 10_000);
+  try {
+    const res = await fetch(url, { signal: ctrl.signal });
+    if (res.ok) {
+      const body = (await res.json().catch(() => ({}))) as { title?: string; author_name?: string };
+      return { available: true, title: body.title, channelTitle: body.author_name };
+    }
+    if ([400, 401, 403, 404].includes(res.status)) return { available: false };
+    return null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
   }
-  // API disabled/blocked, or no match from API when disabled mid-call
-  if (youtubeDataApiDisabled) {
-    return searchViaGoogleCseYoutube(title, year);
-  }
-  return null;
+}
+
+/** True when some trailer search provider is configured and not known to be blocked. */
+export function youtubeTrailerSearchUsable(): boolean {
+  if (youtubeApiKey() && !youtubeDataApiDisabled) return true;
+  return Boolean(cseCreds());
 }
 
 export { youtubeThumbUrl, youtubeWatchUrl };

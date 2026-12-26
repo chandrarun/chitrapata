@@ -77,6 +77,17 @@ type AIUpdate = {
   }[];
 };
 
+type PendingTrailer = {
+  id: string;
+  titleEn: string;
+  url: string;
+  thumbnailUrl: string | null;
+  channelTitle: string | null;
+  reviewNote: string | null;
+  discoveredAt: string | null;
+  movie: { slug: string; titleEn: string; year: number | null; publicationStatus: string } | null;
+};
+
 type PendingCatalogueMovie = {
   id: string;
   slug: string;
@@ -223,7 +234,7 @@ const MONTHS = [
   'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
 ];
 
-export default function IntelligenceCenterPage() {
+export default function IntelligenceCenterPage({ embedded = false }: { embedded?: boolean } = {}) {
   const qc = useQueryClient();
   const [newsLimit, setNewsLimit] = useState(25);
   const [newsDryRun, setNewsDryRun] = useState(false);
@@ -313,6 +324,22 @@ export default function IntelligenceCenterPage() {
       ),
   });
 
+  const pendingTrailers = useQuery({
+    queryKey: ['admin-trailers-pending'],
+    queryFn: () => apiGet<{ data: PendingTrailer[]; total: number }>('/admin/trailers/pending'),
+  });
+
+  const reviewTrailer = useMutation({
+    mutationFn: (args: { id: string; decision: 'approve' | 'reject' }) =>
+      apiPost(`/admin/trailers/${args.id}/${args.decision}`, {}),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ['admin-trailers-pending'] }),
+  });
+
+  const approveAllTrailers = useMutation({
+    mutationFn: () => apiPost<{ data: { approved: number } }>('/admin/trailers/approve-all', {}),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ['admin-trailers-pending'] }),
+  });
+
   const runMutation = useMutation({
     mutationFn: () => apiPost('/intelligence/run', { runType: 'RUN_CURRENT_MONTH' }),
     onSuccess: () => {
@@ -331,6 +358,7 @@ export default function IntelligenceCenterPage() {
       void qc.invalidateQueries({ queryKey: ['intel-runs'] });
       void qc.invalidateQueries({ queryKey: ['admin-movies-pending-preview'] });
       void qc.invalidateQueries({ queryKey: ['intel-updates'] });
+      void qc.invalidateQueries({ queryKey: ['admin-trailers-pending'] });
     },
   });
 
@@ -456,38 +484,28 @@ export default function IntelligenceCenterPage() {
 
   return (
     <>
-      <Seo title="Run Agents | ಚಿತ್ರಪಟ" path="/admin/intelligence" />
-      <div className={`${container} py-10`}>
-        <header className="border-b border-border/60 pb-8">
-          <p className="text-xs uppercase tracking-wider text-muted">
-            <Link to="/admin" className="hover:text-accent">
-              Admin
-            </Link>{' '}
-            · Agents
-          </p>
-          <p className="mt-2 font-kannada text-sm tracking-wide text-accent">ಚಿತ್ರಪಟ</p>
-          <h1 className="mt-1 font-display text-3xl font-semibold tracking-tight md:text-4xl">
-            Run Agents
-          </h1>
-          <p className="mt-2 max-w-2xl text-muted">
-            Start the same production agents listed in Agent Management. Disabled agents stay
-            visible here but cannot run until you enable them. Agents never fabricate movie facts;
-            new catalogue movies stay pending until you approve.
-          </p>
-          <div className="mt-4 flex flex-wrap gap-3 text-sm">
-            <Link to="/admin/agents" className="text-accent hover:underline">
-              Agent Management →
-            </Link>
-            <span className="text-muted">Enable / disable agents</span>
-          </div>
-        </header>
+      {embedded ? null : <Seo title="Agentic | ಚಿತ್ರಪಟ" path="/admin/agentic" />}
+      <div className={`${container} ${embedded ? 'pb-10' : 'py-10'}`}>
+        {embedded ? null : (
+          <header className="border-b border-border/60 pb-8">
+            <p className="text-xs uppercase tracking-wider text-muted">
+              <Link to="/admin" className="hover:text-accent">
+                Admin
+              </Link>{' '}
+              · Agentic
+            </p>
+            <h1 className="mt-1 font-display text-3xl font-semibold tracking-tight md:text-4xl">
+              Agentic
+            </h1>
+          </header>
+        )}
 
         {agentsQuery.isLoading ? (
           <p className="mt-6 text-sm text-muted">Loading agent configuration…</p>
         ) : null}
         {agentsQuery.isError ? (
           <p className="mt-6 text-sm text-red-700">
-            Could not load agent status from Agent Management. Run controls stay hidden until this
+            Could not load agent status. Run controls stay hidden until this
             succeeds.{' '}
             <button
               type="button"
@@ -504,10 +522,10 @@ export default function IntelligenceCenterPage() {
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="text-xs uppercase tracking-wider text-accent">Daily agents</p>
-              <h2 className="mt-1 font-display text-xl font-semibold">News & cinema daily</h2>
+              <h2 className="mt-1 font-display text-xl font-semibold">Movies, trailers & news</h2>
               <p className="mt-1 max-w-xl text-sm text-muted">
-                Run {agentName(AGENT.NEWS)} and {agentName(AGENT.DAILY)}, then clear pending movies
-                and field proposals.
+                {agentName(AGENT.DAILY)} adds new films with cast, crew and trailers;{' '}
+                {agentName(AGENT.NEWS)} collects news. Approve what they find below.
               </p>
             </div>
             <dl className="flex flex-wrap gap-6 text-sm">
@@ -799,6 +817,109 @@ export default function IntelligenceCenterPage() {
               </ul>
             )}
           </div>
+
+          <div className="mt-8 border-t border-border/50 pt-8">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 className="font-display text-lg font-semibold">
+                  Pending trailers
+                  {pendingTrailers.data?.total ? (
+                    <span className="ml-2 text-sm font-normal text-muted">
+                      ({pendingTrailers.data.total})
+                    </span>
+                  ) : null}
+                </h3>
+                <p className="mt-1 max-w-xl text-sm text-muted">
+                  YouTube trailers found by {agentName(AGENT.DAILY)}. They appear on the movie page
+                  only after you approve them.
+                </p>
+              </div>
+              {(pendingTrailers.data?.total ?? 0) > 0 ? (
+                <button
+                  type="button"
+                  disabled={approveAllTrailers.isPending}
+                  onClick={() => {
+                    const n = pendingTrailers.data?.total ?? 0;
+                    if (window.confirm(`Approve all ${n} pending trailer${n === 1 ? '' : 's'}?`)) {
+                      approveAllTrailers.mutate();
+                    }
+                  }}
+                  className="border border-accent px-4 py-2 text-sm font-medium text-accent hover:bg-accent hover:text-[#14241c] disabled:opacity-50"
+                >
+                  {approveAllTrailers.isPending ? 'Approving…' : 'Approve all trailers'}
+                </button>
+              ) : null}
+            </div>
+            {pendingTrailers.isLoading ? (
+              <p className="mt-4 text-sm text-muted">Loading pending trailers…</p>
+            ) : (pendingTrailers.data?.data ?? []).length === 0 ? (
+              <p className="mt-4 text-sm text-muted">No trailers waiting for review.</p>
+            ) : (
+              <ul className="mt-4 divide-y divide-border/50 rounded-xl border border-border/60">
+                {(pendingTrailers.data?.data ?? []).map((v) => (
+                  <li key={v.id} className="flex flex-wrap items-center gap-4 px-4 py-3 text-sm">
+                    <a href={v.url} target="_blank" rel="noreferrer" className="shrink-0">
+                      {v.thumbnailUrl ? (
+                        <img
+                          src={v.thumbnailUrl}
+                          alt=""
+                          loading="lazy"
+                          className="h-16 w-28 rounded object-cover"
+                        />
+                      ) : (
+                        <span className="flex h-16 w-28 items-center justify-center rounded bg-surface-2 text-xs text-muted">
+                          YouTube
+                        </span>
+                      )}
+                    </a>
+                    <div className="min-w-0 flex-1">
+                      {v.movie ? (
+                        <Link
+                          to={`/admin/movies/${v.movie.slug}`}
+                          className="font-medium text-text hover:text-accent"
+                        >
+                          {v.movie.titleEn}
+                          {v.movie.year ? ` (${v.movie.year})` : ''}
+                        </Link>
+                      ) : (
+                        <span className="font-medium text-text">Unlinked video</span>
+                      )}
+                      <a
+                        href={v.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="mt-0.5 block truncate text-xs text-muted hover:text-accent"
+                      >
+                        {v.titleEn}
+                        {v.channelTitle ? ` · ${v.channelTitle}` : ''}
+                      </a>
+                      {v.reviewNote ? (
+                        <p className="mt-0.5 text-[11px] text-muted">{v.reviewNote}</p>
+                      ) : null}
+                    </div>
+                    <div className="flex shrink-0 gap-2">
+                      <button
+                        type="button"
+                        disabled={reviewTrailer.isPending}
+                        onClick={() => reviewTrailer.mutate({ id: v.id, decision: 'approve' })}
+                        className="bg-accent px-3 py-1.5 text-xs font-semibold text-[#14241c] hover:bg-accent-soft disabled:opacity-50"
+                      >
+                        Approve
+                      </button>
+                      <button
+                        type="button"
+                        disabled={reviewTrailer.isPending}
+                        onClick={() => reviewTrailer.mutate({ id: v.id, decision: 'reject' })}
+                        className="border border-border px-3 py-1.5 text-xs text-muted hover:border-red-500/50 hover:text-red-300 disabled:opacity-50"
+                      >
+                        Reject
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         </section>
 
         {/* Needs Review stays in Daily ops flow — rendered next as continuation */}
@@ -1058,7 +1179,7 @@ export default function IntelligenceCenterPage() {
                   !fullMovieDryRun &&
                   fullMovieAll &&
                   !window.confirm(
-                    'Run Full Movie Agent for all movies missing a full-movie link? This can take a long time and use YouTube API quota.',
+                    'Run Full Movie Finder for all movies missing a full-movie link? This can take a long time and use YouTube API quota.',
                   )
                 ) {
                   return;
@@ -1074,7 +1195,7 @@ export default function IntelligenceCenterPage() {
                   ? 'Preview full movie run'
                   : fullMovieAll
                     ? 'Run for all movies'
-                    : 'Run Full Movie Agent'}
+                    : 'Run Full Movie Finder'}
             </button>
             {fullMovieMutation.isError ? (
               <span className="text-sm text-red-700">Full movie run failed — check API logs / YouTube keys</span>
@@ -1382,7 +1503,7 @@ export default function IntelligenceCenterPage() {
           <p className="text-xs uppercase tracking-wider text-accent">Adjacent agents</p>
           <h2 className="mt-1 font-display text-xl font-semibold">Filmmaking & social</h2>
           <p className="mt-1 max-w-xl text-sm text-muted">
-            Same agents as Agent Management — open their dedicated run surfaces when enabled.
+            Open their dedicated run pages when enabled.
           </p>
           <ul className="mt-6 grid gap-4 sm:grid-cols-2">
             {!agentsReady ? null : filmmakingOn ? (

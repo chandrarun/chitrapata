@@ -16,6 +16,29 @@ export {
 export type { YoutubeFullMovieHit } from './youtube/fullMovies.ts';
 
 export {
+  searchYoutubeTrailer,
+  searchYoutubeTrailerDetailed,
+  checkYoutubeVideoAvailable,
+  youtubeTrailerSearchUsable,
+} from './youtube/trailers.ts';
+export type { YoutubeTrailerHit } from './youtube/trailers.ts';
+
+export {
+  getMovieVideos,
+  pickYoutubeTrailer,
+  discoverAllKannadaInWindow,
+} from './tmdb/client.ts';
+export type { TmdbMovieListItem } from './tmdb/client.ts';
+
+export {
+  fillMovieDetailsFromTmdb,
+  replaceMovieCreditsFromTmdb,
+  upsertTmdbCastPerson,
+  upsertTmdbCrewPerson,
+  mapTmdbJob,
+} from './tmdb/credits.ts';
+
+export {
   hasFilmmakingYoutubeApi,
   searchFilmmakingYoutube,
   fetchFilmmakingYoutubeVideos,

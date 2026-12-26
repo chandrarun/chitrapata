@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { MovieStatus, Prisma, VideoReviewStatus, VideoType } from '@prisma/client';
+import { MovieStatus, Prisma, VideoReviewStatus } from '@prisma/client';
 import { prisma } from '../prisma.js';
 import { paginate, parsePagination } from '../lib/pagination.js';
 import { HttpError } from '../middleware/errorHandler.js';
@@ -429,14 +429,7 @@ moviesRouter.get('/:slug', async (req, res, next) => {
         movieEvents: { orderBy: { occurredAt: 'asc' } },
         news: { orderBy: { publishedAt: 'desc' }, take: 8 },
         galleryImages: { orderBy: { sortOrder: 'asc' }, take: 24 },
-        videos: {
-          where: {
-            OR: [
-              { type: { not: VideoType.FULL_MOVIE } },
-              { type: VideoType.FULL_MOVIE, reviewStatus: VideoReviewStatus.APPROVED },
-            ],
-          },
-        },
+        videos: { where: { reviewStatus: VideoReviewStatus.APPROVED } },
         posters: {
           orderBy: [{ isPrimary: 'desc' }, { sortOrder: 'asc' }, { createdAt: 'asc' }],
         },

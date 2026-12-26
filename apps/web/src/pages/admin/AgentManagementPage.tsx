@@ -107,7 +107,7 @@ function AgentRow({
   );
 }
 
-export default function AgentManagementPage() {
+export default function AgentManagementPage({ embedded = false }: { embedded?: boolean } = {}) {
   const [enabledFilter, setEnabledFilter] = useState<'all' | 'true' | 'false'>('all');
   const [category, setCategory] = useState('');
   const [executionStatus, setExecutionStatus] = useState('');
@@ -165,22 +165,10 @@ export default function AgentManagementPage() {
 
   return (
     <>
-      <Seo title="Agent Management" path="/admin/agents" noIndex />
-      <div className={`${container} py-10`}>
-        <p className="text-xs uppercase tracking-wider text-muted">
-          <Link to="/admin" className="hover:text-accent">
-            Admin
-          </Link>{' '}
-          · Agents
-        </p>
-        <h1 className="mt-1 text-3xl font-semibold">Agent Management</h1>
-        <p className="mt-2 max-w-2xl text-sm text-muted">
-          Enable or disable production agents. Disabled agents cannot start new scheduled or manual
-          runs. Configuration status is separate from runtime status. To start a run, use{' '}
-          <Link to="/admin/intelligence" className="text-accent hover:underline">
-            Run Agents
-          </Link>
-          .
+      {embedded ? null : <Seo title="Agentic settings" path="/admin/agentic?tab=settings" noIndex />}
+      <div className={`${container} ${embedded ? 'pb-10' : 'py-10'}`}>
+        <p className="max-w-2xl text-sm text-muted">
+          Turn agents on or off. A disabled agent cannot start new scheduled or manual runs.
         </p>
 
         <div className="mt-6 flex flex-wrap items-end gap-3">
@@ -213,7 +201,7 @@ export default function AgentManagementPage() {
               className="mt-1 block rounded-lg border border-border bg-bg px-3 py-2 text-sm text-text outline-none focus:border-accent"
             >
               <option value="">All</option>
-              <option value="cinema-intelligence">Cinema intelligence</option>
+              <option value="cinema-intelligence">Agentic</option>
               <option value="news">News</option>
               <option value="filmmaking">Filmmaking</option>
               <option value="social">Social</option>

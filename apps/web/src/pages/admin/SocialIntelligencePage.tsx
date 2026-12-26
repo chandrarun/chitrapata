@@ -126,16 +126,13 @@ export default function SocialIntelligencePage() {
             </p>
             <h1 className="mt-1 font-kannada text-3xl font-semibold">Social Agents</h1>
             <p className="mt-2 max-w-2xl text-sm text-muted">
-              Social Account Health and Social Discovery &amp; Reverify. Discovered accounts are never
+              Social Links Health Check and Social Links Finder. Discovered accounts are never
               official until independent evidence supports verification.
             </p>
           </div>
           <div className="flex flex-col items-end gap-1 text-sm">
-            <Link to="/admin/intelligence" className="text-muted hover:text-accent">
-              Run Agents
-            </Link>
-            <Link to="/admin/agents" className="text-muted hover:text-accent">
-              Agent Management
+            <Link to="/admin/agentic" className="text-muted hover:text-accent">
+              Agentic
             </Link>
           </div>
         </div>

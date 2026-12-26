@@ -30,3 +30,8 @@ services:
         sync: false
       - key: YOUTUBE_API_KEY
         sync: false
+      # Optional fallback for trailer search when YouTube Data API v3 is unavailable
+      - key: GOOGLE_CSE_API_KEY
+        sync: false
+      - key: GOOGLE_CSE_CX
+        sync: false

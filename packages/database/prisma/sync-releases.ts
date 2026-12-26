@@ -9,24 +9,17 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
-import {
-  MovieStatus,
-  PersonProfession,
-  PrismaClient,
-  type Prisma,
-} from '@prisma/client';
+import { MovieStatus, PrismaClient, type Prisma } from '@prisma/client';
 import {
   discoverAllKannadaInWindow,
   getMovieCredits,
   getMovieDetails,
   getMovieDetailsKn,
-  getPersonDetails,
   requireTmdbKey,
   slugify,
   tmdbImage,
-  type TmdbCast,
-  type TmdbCrew,
 } from '../src/tmdb/client.ts';
+import { replaceMovieCreditsFromTmdb } from '../src/tmdb/credits.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: path.resolve(__dirname, '../../../.env') });
@@ -75,19 +68,6 @@ function mapStatus(tmdbStatus: string, releaseDate?: string | null): MovieStatus
   return MovieStatus.ANNOUNCED;
 }
 
-function mapJob(job: string, gender: number): PersonProfession {
-  const j = job.toLowerCase();
-  if (j.includes('director') && !j.includes('art') && !j.includes('photo')) return PersonProfession.DIRECTOR;
-  if (j.includes('writer') || j.includes('screenplay') || j.includes('story')) return PersonProfession.WRITER;
-  if (j.includes('producer')) return PersonProfession.PRODUCER;
-  if (j.includes('director of photography') || j.includes('cinematograph')) return PersonProfession.CINEMATOGRAPHER;
-  if (j.includes('editor')) return PersonProfession.EDITOR;
-  if (j.includes('music') || j.includes('composer')) return PersonProfession.MUSIC_DIRECTOR;
-  if (gender === 1) return PersonProfession.ACTRESS;
-  if (gender === 2) return PersonProfession.ACTOR;
-  return PersonProfession.OTHER_TECHNICIAN;
-}
-
 async function ensureUniqueSlug(base: string) {
   let slug = slugify(base) || `tmdb-${Date.now()}`;
   if (!(await prisma.movie.findUnique({ where: { slug } }))) return slug;
@@ -96,65 +76,6 @@ async function ensureUniqueSlug(base: string) {
     if (!(await prisma.movie.findUnique({ where: { slug: c } }))) return c;
   }
   return `${slug}-${Date.now()}`;
-}
-
-async function upsertPersonCast(member: TmdbCast) {
-  const existing = await prisma.person.findUnique({ where: { tmdbId: member.id } });
-  const profession = member.gender === 1 ? PersonProfession.ACTRESS : PersonProfession.ACTOR;
-  const portraitUrl = tmdbImage(member.profile_path, 'w500');
-  if (existing) {
-    await prisma.person.update({
-      where: { id: existing.id },
-      data: { nameEn: member.name, portraitUrl: portraitUrl ?? existing.portraitUrl, isDemo: false },
-    });
-    return existing.id;
-  }
-  let slug = slugify(member.name) || `person-${member.id}`;
-  if (await prisma.person.findUnique({ where: { slug } })) slug = `${slug}-${member.id}`;
-  const person = await prisma.person.create({
-    data: {
-      tmdbId: member.id,
-      slug,
-      nameEn: member.name,
-      portraitUrl,
-      isDemo: false,
-      roles: { create: [{ profession, isPrimary: true }] },
-    },
-  });
-  return person.id;
-}
-
-async function upsertPersonCrew(member: TmdbCrew) {
-  const existing = await prisma.person.findUnique({ where: { tmdbId: member.id } });
-  const profession = mapJob(member.job, member.gender);
-  const portraitUrl = tmdbImage(member.profile_path, 'w500');
-  if (existing) {
-    await prisma.person.update({
-      where: { id: existing.id },
-      data: { nameEn: member.name, portraitUrl: portraitUrl ?? existing.portraitUrl, isDemo: false },
-    });
-    return existing.id;
-  }
-  let bioEn: string | undefined;
-  try {
-    bioEn = (await getPersonDetails(member.id)).biography || undefined;
-  } catch {
-    /* optional */
-  }
-  let slug = slugify(member.name) || `person-${member.id}`;
-  if (await prisma.person.findUnique({ where: { slug } })) slug = `${slug}-${member.id}`;
-  const person = await prisma.person.create({
-    data: {
-      tmdbId: member.id,
-      slug,
-      nameEn: member.name,
-      bioEn,
-      portraitUrl,
-      isDemo: false,
-      roles: { create: [{ profession, isPrimary: true }] },
-    },
-  });
-  return person.id;
 }
 
 async function upsertGenre(name: string) {
@@ -294,42 +215,7 @@ async function importMovie(tmdbId: number, featured: boolean) {
     }).catch(() => undefined);
   }
 
-  await prisma.movieCast.deleteMany({ where: { movieId: movie.id } });
-  for (const [i, member] of (credits.cast ?? []).slice(0, 10).entries()) {
-    const personId = await upsertPersonCast(member);
-    await prisma.movieCast.create({
-      data: { movieId: movie.id, personId, character: member.character || null, billing: i },
-    });
-  }
-
-  await prisma.movieCrew.deleteMany({ where: { movieId: movie.id } });
-  const wanted = new Set([
-    'Director',
-    'Screenplay',
-    'Writer',
-    'Story',
-    'Producer',
-    'Executive Producer',
-    'Director of Photography',
-    'Editor',
-    'Original Music Composer',
-    'Music',
-  ]);
-  const seen = new Set<string>();
-  for (const member of (credits.crew ?? []).filter((c) => wanted.has(c.job)).slice(0, 12)) {
-    const key = `${member.id}:${member.job}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
-    const personId = await upsertPersonCrew(member);
-    await prisma.movieCrew.create({
-      data: {
-        movieId: movie.id,
-        personId,
-        role: mapJob(member.job, member.gender),
-        credit: member.job,
-      },
-    });
-  }
+  await replaceMovieCreditsFromTmdb(prisma, movie.id, credits);
 
   return { skipped: false as const, movie, created: !existing };
 }

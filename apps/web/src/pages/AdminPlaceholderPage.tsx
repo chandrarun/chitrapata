@@ -30,16 +30,10 @@ export default function AdminPlaceholderPage() {
             <span className="text-muted"> — add YouTube trailers, upload script PDFs</span>
           </li>
           <li>
-            <Link to="/admin/agents" className="text-accent underline-offset-2 hover:underline">
-              Agent Management
+            <Link to="/admin/agentic" className="text-accent underline-offset-2 hover:underline">
+              Agentic
             </Link>
-            <span className="text-muted"> — enable or disable production agents</span>
-          </li>
-          <li>
-            <Link to="/admin/intelligence" className="text-accent underline-offset-2 hover:underline">
-              Run Agents
-            </Link>
-            <span className="text-muted"> — start agent runs, review updates and conflicts</span>
+            <span className="text-muted"> — run agents, review their findings, turn agents on or off</span>
           </li>
         </ul>
       </div>

@@ -159,9 +159,12 @@ export default function AdminMovieEditPage() {
     setReleaseDate(toDateInputValue(movie.releaseDate));
     setCertification(movie.certification ?? '');
     setRuntimeMinutes(movie.runtimeMinutes != null ? String(movie.runtimeMinutes) : '');
+    const usable = movie.videos.filter((v) => v.reviewStatus !== 'REJECTED');
     const trailer =
-      movie.videos.find((v) => v.type === 'TRAILER') ??
-      movie.videos.find((v) => v.type === 'TEASER');
+      usable.find((v) => v.type === 'TRAILER' && v.reviewStatus !== 'PENDING') ??
+      usable.find((v) => v.type === 'TEASER' && v.reviewStatus !== 'PENDING') ??
+      usable.find((v) => v.type === 'TRAILER') ??
+      usable.find((v) => v.type === 'TEASER');
     setTrailerUrl(trailer?.url ?? '');
     const approvedFull =
       movie.videos.find((v) => v.type === 'FULL_MOVIE' && v.reviewStatus === 'APPROVED') ??
@@ -573,7 +576,7 @@ export default function AdminMovieEditPage() {
                 <h3 className="text-sm font-semibold text-text">Pending discovery candidates</h3>
                 {pendingFullMovies.length === 0 ? (
                   <p className="text-sm text-muted">
-                    No pending YouTube URLs for this film. In Intelligence → YouTube URL Scraper, set the
+                    No pending YouTube URLs for this film. In Agentic → YouTube Scraper (local only), set the
                     year, leave Preview unchecked, click Run, then refresh this page. Approve appears here
                     after a PENDING candidate is written.
                   </p>

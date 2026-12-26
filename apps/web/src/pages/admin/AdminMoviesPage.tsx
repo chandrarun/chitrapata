@@ -142,13 +142,13 @@ export default function AdminMoviesPage() {
     onSuccess: (res) => {
       const s = res.data.stats;
       setAgentMessage(
-        `Full Movie Agent done — written ${s.written} pending · found ${s.found} · no hit ${s.missing}${
+        `Full Movie Finder done — written ${s.written} pending · found ${s.found} · no hit ${s.missing}${
           s.stoppedForQuota ? ' · stopped (YouTube quota)' : ''
         }. Approve candidates in each movie edit.`,
       );
     },
     onError: (err) => {
-      setAgentMessage(err instanceof ApiClientError ? err.message : 'Full Movie Agent failed');
+      setAgentMessage(err instanceof ApiClientError ? err.message : 'Full Movie Finder failed');
     },
   });
 
@@ -285,11 +285,8 @@ export default function AdminMoviesPage() {
             <Link to="/admin/scripts" className="text-muted hover:text-accent">
               Scripts
             </Link>
-            <Link to="/admin/intelligence" className="text-muted hover:text-accent">
-              Run Agents
-            </Link>
-            <Link to="/admin/agents" className="text-muted hover:text-accent">
-              Agent Management
+            <Link to="/admin/agentic" className="text-muted hover:text-accent">
+              Agentic
             </Link>
             <Link to="/admin/filmmaking" className="text-muted hover:text-accent">
               Filmmaking
@@ -405,7 +402,7 @@ export default function AdminMoviesPage() {
 
         <div className="mt-6 flex flex-wrap items-center gap-3 rounded-xl border border-border/60 bg-surface/40 px-4 py-3">
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-medium text-text">Full Movie Agent</p>
+            <p className="text-sm font-medium text-text">Full Movie Finder</p>
             <p className="mt-0.5 text-xs text-muted">
               Find YouTube full movies for all catalogue titles still missing a link (PENDING until you
               approve).
@@ -417,7 +414,7 @@ export default function AdminMoviesPage() {
             onClick={() => {
               if (
                 !window.confirm(
-                  'Run Full Movie Agent for ALL movies missing a full-movie link? This can take a long time and use YouTube API quota.',
+                  'Run Full Movie Finder for ALL movies missing a full-movie link? This can take a long time and use YouTube API quota.',
                 )
               ) {
                 return;
@@ -430,7 +427,7 @@ export default function AdminMoviesPage() {
             {runFullMovieAgent.isPending ? 'Running for all movies…' : 'Run for all movies'}
           </button>
           <Link
-            to="/admin/intelligence"
+            to="/admin/agentic"
             className="shrink-0 text-xs text-muted hover:text-accent"
           >
             Options / dry-run →

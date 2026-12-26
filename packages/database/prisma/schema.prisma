@@ -377,6 +377,8 @@ model Movie {
   /// PUBLIC = visible on public catalogue; agent creates use PENDING_REVIEW.
   publicationStatus MoviePublicationStatus @default(PUBLIC)
   featured        Boolean     @default(false)
+  /// Last time the Agentic trailer finder completed a search for this film.
+  trailerCheckedAt DateTime?
   createdAt       DateTime    @default(now())
   updatedAt       DateTime    @updatedAt
 
