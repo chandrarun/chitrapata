@@ -9,8 +9,9 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg', 'offline.html'],
+      includeAssets: ['favicon.svg', 'offline.html', 'icons/apple-touch-icon.png'],
       manifest: {
+        id: '/',
         name: 'ಚಿತ್ರಪಟ — Chitrapata',
         short_name: 'Chitrapata',
         description: 'Kannada cinema intelligence and discovery platform',
@@ -19,10 +20,11 @@ export default defineConfig({
         display: 'standalone',
         lang: 'kn',
         start_url: '/',
+        scope: '/',
         icons: [
-          { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
-          { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
-          { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: '/icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
       workbox: {
