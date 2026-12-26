@@ -8,6 +8,16 @@ export interface FilmmakingVideoModalProps {
   embedUrl?: string | null;
   videoUrl?: string | null;
   channelName?: string | null;
+  platform?: string | null;
+}
+
+/** Admin-uploaded tutorials are only ever served from our own `/api/uploads/filmmaking/` path. */
+export function uploadedVideoSrc(
+  platform: string | null | undefined,
+  videoUrl: string | null | undefined,
+): string | null {
+  if (platform !== 'UPLOAD' || !videoUrl) return null;
+  return videoUrl.startsWith('/api/uploads/filmmaking/') && !videoUrl.includes('..') ? videoUrl : null;
 }
 
 /** Only allow official YouTube (incl. privacy-enhanced) and Vimeo player hosts. */
@@ -38,11 +48,13 @@ export function FilmmakingVideoModal({
   embedUrl,
   videoUrl,
   channelName,
+  platform,
 }: FilmmakingVideoModalProps) {
   const titleId = useId();
   const closeRef = useRef<HTMLButtonElement>(null);
   const restoreFocusRef = useRef<HTMLElement | null>(null);
-  const safeEmbed = isSafeEmbedUrl(embedUrl) ? embedUrl! : null;
+  const uploadSrc = uploadedVideoSrc(platform, videoUrl);
+  const safeEmbed = !uploadSrc && isSafeEmbedUrl(embedUrl) ? embedUrl! : null;
 
   useEffect(() => {
     if (!open) return;
@@ -101,7 +113,16 @@ export function FilmmakingVideoModal({
         </div>
 
         <div className="aspect-video w-full bg-black">
-          {safeEmbed ? (
+          {uploadSrc ? (
+            <video
+              src={uploadSrc}
+              controls
+              autoPlay
+              playsInline
+              preload="metadata"
+              className="h-full w-full"
+            />
+          ) : safeEmbed ? (
             <iframe
               title={title}
               src={safeEmbed}
@@ -119,7 +140,7 @@ export function FilmmakingVideoModal({
 
         <div className="space-y-1.5 border-t border-border px-3 py-2.5 text-xs text-muted sm:px-4">
           {channelName ? <p>Source channel: {channelName}</p> : null}
-          {videoUrl ? (
+          {videoUrl && !uploadSrc ? (
             <a
               href={videoUrl}
               target="_blank"
@@ -130,10 +151,12 @@ export function FilmmakingVideoModal({
               <ExternalLink size={14} aria-hidden />
             </a>
           ) : null}
-          <p>
-            Chitrapata is an independent learning platform and does not claim endorsement by the
-            video creator. Playback uses the official YouTube player.
-          </p>
+          {uploadSrc ? null : (
+            <p>
+              Chitrapata is an independent learning platform and does not claim endorsement by the
+              video creator. Playback uses the official YouTube player.
+            </p>
+          )}
         </div>
       </div>
     </div>

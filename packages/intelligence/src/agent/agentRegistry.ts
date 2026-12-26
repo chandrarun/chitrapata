@@ -68,14 +68,6 @@ export const MANAGED_AGENTS: readonly ManagedAgentDefinition[] = [
     triggerType: 'manual',
   },
   {
-    agentId: AGENT_IDS.FILMMAKING,
-    name: 'Filmmaking Tutorials',
-    description:
-      'Classifies filmmaking tutorial videos you add to the Learning Hub and checks they are still on YouTube.',
-    category: 'filmmaking',
-    triggerType: 'manual',
-  },
-  {
     agentId: AGENT_IDS.SOCIAL_HEALTH,
     name: 'Social Links Health Check',
     description: "Daily check that people's saved social media links still work.",

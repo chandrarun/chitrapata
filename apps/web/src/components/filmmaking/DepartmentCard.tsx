@@ -23,8 +23,8 @@ export function DepartmentCard({
     approvedCount == null
       ? null
       : approvedCount === 1
-        ? '1 resource'
-        : `${approvedCount} resources`;
+        ? '1 tutorial'
+        : `${approvedCount} tutorials`;
 
   return (
     <Link

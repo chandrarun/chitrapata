@@ -32,17 +32,9 @@ const AdminAnalyticsPage = lazy(() => import('./pages/admin/AdminAnalyticsPage.t
 const FilmmakingHubPage = lazy(() => import('./pages/filmmaking/FilmmakingHubPage.tsx'));
 const FilmmakingDepartmentPage = lazy(() => import('./pages/filmmaking/FilmmakingDepartmentPage.tsx'));
 const FilmmakingVideoPage = lazy(() => import('./pages/filmmaking/FilmmakingVideoPage.tsx'));
-const FilmmakingDashboardPage = lazy(
-  () => import('./pages/admin/filmmaking/FilmmakingDashboardPage.tsx'),
+const FilmmakingManagerPage = lazy(
+  () => import('./pages/admin/filmmaking/FilmmakingManagerPage.tsx'),
 );
-const FilmmakingAgentPage = lazy(() => import('./pages/admin/filmmaking/FilmmakingAgentPage.tsx'));
-const FilmmakingLibraryPage = lazy(() => import('./pages/admin/filmmaking/FilmmakingLibraryPage.tsx'));
-const FilmmakingPendingPage = lazy(() => import('./pages/admin/filmmaking/FilmmakingPendingPage.tsx'));
-const FilmmakingDepartmentsPage = lazy(
-  () => import('./pages/admin/filmmaking/FilmmakingDepartmentsPage.tsx'),
-);
-const FilmmakingTopicsPage = lazy(() => import('./pages/admin/filmmaking/FilmmakingTopicsPage.tsx'));
-const FilmmakingSourcesPage = lazy(() => import('./pages/admin/filmmaking/FilmmakingSourcesPage.tsx'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage.tsx'));
 
 function RedirectToAgentic({ tab }: { tab?: 'settings' }) {
@@ -154,58 +146,11 @@ export default function App() {
               path="admin/filmmaking"
               element={
                 <RequireAdmin>
-                  <FilmmakingDashboardPage />
+                  <FilmmakingManagerPage />
                 </RequireAdmin>
               }
             />
-            <Route
-              path="admin/filmmaking/agent"
-              element={
-                <RequireAdmin>
-                  <FilmmakingAgentPage />
-                </RequireAdmin>
-              }
-            />
-            <Route
-              path="admin/filmmaking/library"
-              element={
-                <RequireAdmin>
-                  <FilmmakingLibraryPage />
-                </RequireAdmin>
-              }
-            />
-            <Route
-              path="admin/filmmaking/pending"
-              element={
-                <RequireAdmin>
-                  <FilmmakingPendingPage />
-                </RequireAdmin>
-              }
-            />
-            <Route
-              path="admin/filmmaking/departments"
-              element={
-                <RequireAdmin>
-                  <FilmmakingDepartmentsPage />
-                </RequireAdmin>
-              }
-            />
-            <Route
-              path="admin/filmmaking/topics"
-              element={
-                <RequireAdmin>
-                  <FilmmakingTopicsPage />
-                </RequireAdmin>
-              }
-            />
-            <Route
-              path="admin/filmmaking/sources"
-              element={
-                <RequireAdmin>
-                  <FilmmakingSourcesPage />
-                </RequireAdmin>
-              }
-            />
+            <Route path="admin/filmmaking/*" element={<Navigate to="/admin/filmmaking" replace />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Routes>

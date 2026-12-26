@@ -22,7 +22,7 @@ export default function FilmmakingHubPage() {
     <>
       <Seo
         title="Filmmaking"
-        description="Learn the craft of cinema — script writing, direction, cinematography, and music composition."
+        description="Learn the craft of cinema — story, screenplay, cinematography, music, production, editing, colour grading, VFX and direction."
         path="/filmmaking"
       />
 
@@ -40,11 +40,12 @@ export default function FilmmakingHubPage() {
             Learn the craft of cinema
           </h1>
           <p className="mt-5 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
-            Curated tutorials for script, direction, camera, and score — four departments, nothing more.
+            Hand-picked tutorials for every department of filmmaking, from the first story idea to the
+            final colour grade.
           </p>
           <p className="mt-4 max-w-xl text-xs leading-relaxed text-muted/90">
-            Independent learning hub — not affiliated with or endorsed by linked creators. Videos play
-            on YouTube/Vimeo via the official player. Corrections or removal requests:{' '}
+            Independent learning hub — not affiliated with or endorsed by linked creators. Linked videos
+            play on YouTube/Vimeo via the official player. Corrections or removal requests:{' '}
             <Link to="/contact" className="text-accent hover:underline">
               Contact
             </Link>
@@ -93,7 +94,7 @@ export default function FilmmakingHubPage() {
               Featured learning
             </h2>
             <p className="mt-2 max-w-xl text-sm text-muted">
-              A small selection of approved tutorials across the craft.
+              A small selection of tutorials across the craft.
             </p>
             <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {featuredItems.map((v) => (

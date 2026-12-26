@@ -13,7 +13,6 @@ const AGENT = {
   DAILY: AGENT_IDS.CINEMA_DAILY,
   NEWS: AGENT_IDS.NEWS,
   FULL_MOVIE: AGENT_IDS.FULL_MOVIE,
-  FILMMAKING: AGENT_IDS.FILMMAKING,
   SOCIAL_HEALTH: AGENT_IDS.SOCIAL_HEALTH,
   SOCIAL_DISCOVERY: AGENT_IDS.SOCIAL_DISCOVERY,
   YOUTUBE_SCRAPER: AGENT_IDS.YOUTUBE_SCRAPER,
@@ -267,7 +266,6 @@ export default function IntelligenceCenterPage({ embedded = false }: { embedded?
   const monthlyOn = agentOn(AGENT.MONTHLY);
   const fullMovieOn = agentOn(AGENT.FULL_MOVIE);
   const scraperOn = agentOn(AGENT.YOUTUBE_SCRAPER);
-  const filmmakingOn = agentOn(AGENT.FILMMAKING);
   const socialHealthOn = agentOn(AGENT.SOCIAL_HEALTH);
   const socialDiscoveryOn = agentOn(AGENT.SOCIAL_DISCOVERY);
   const socialOn = socialHealthOn || socialDiscoveryOn;
@@ -1501,28 +1499,15 @@ export default function IntelligenceCenterPage({ embedded = false }: { embedded?
         {/* ── Adjacent agents ─────────────────────────────────────── */}
         <section className="mt-10 pb-4">
           <p className="text-xs uppercase tracking-wider text-accent">Adjacent agents</p>
-          <h2 className="mt-1 font-display text-xl font-semibold">Filmmaking & social</h2>
+          <h2 className="mt-1 font-display text-xl font-semibold">Social</h2>
           <p className="mt-1 max-w-xl text-sm text-muted">
-            Open their dedicated run pages when enabled.
+            Open their dedicated run pages when enabled. Filmmaking tutorials are managed by hand in{' '}
+            <Link to="/admin/filmmaking" className="text-accent hover:underline">
+              Filmmaking
+            </Link>
+            .
           </p>
           <ul className="mt-6 grid gap-4 sm:grid-cols-2">
-            {!agentsReady ? null : filmmakingOn ? (
-            <li className="border border-border/60 px-4 py-4">
-              <AgentPanelHeader agentId={AGENT.FILMMAKING} agent={agentMeta(AGENT.FILMMAKING)} />
-              <div className="mt-3 flex flex-wrap gap-3 text-sm">
-                <Link to="/admin/filmmaking/agent" className="text-accent hover:underline">
-                  Run agent →
-                </Link>
-                <Link to="/admin/filmmaking/pending" className="text-muted hover:text-accent">
-                  Pending review →
-                </Link>
-              </div>
-            </li>
-            ) : (
-            <li>
-              <AgentDisabledNotice agentId={AGENT.FILMMAKING} agent={agentMeta(AGENT.FILMMAKING)} />
-            </li>
-            )}
             {!agentsReady ? null : socialOn ? (
             <li className="border border-border/60 px-4 py-4">
               <h3 className="font-display text-base font-semibold">Social agents</h3>

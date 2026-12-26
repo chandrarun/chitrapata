@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { apiGet, apiPatch, apiPost } from './client.ts';
+import { apiDelete, apiGet, apiPatch, apiPost, apiPostForm } from './client.ts';
 
 // ── Public types ────────────────────────────────────────────────────────────
 
@@ -81,133 +81,6 @@ export type FilmmakingVideoDetail = {
   }[];
 };
 
-// ── Admin types ─────────────────────────────────────────────────────────────
-
-export type FilmmakingDashboard = {
-  discovered: number;
-  educational: number;
-  approved: number;
-  pendingReview: number;
-  rejected: number;
-  duplicates: number;
-  unavailable: number;
-  trustedSources: number;
-  byDepartment: { code: string; nameEn: string; approved: number }[];
-};
-
-export type FilmmakingAgentStatus = {
-  running: boolean;
-  activeRunId: string | null;
-  stopRequested?: boolean;
-  status?: 'idle' | 'running' | 'completed' | 'failed' | 'stopped';
-  action?: string | null;
-  phase?: string;
-  index?: number;
-  total?: number;
-  currentLabel?: string | null;
-  counters?: {
-    queryCount: number;
-    discoveredCount: number;
-    educationalCount: number;
-    duplicateCount: number;
-    reviewCount: number;
-    approvedCount: number;
-    rejectedCount: number;
-  };
-  recentOutcomes?: { title: string; outcome: string; reason?: string }[];
-  error?: string | null;
-  lastRun: {
-    id: string;
-    action?: string | null;
-    status: string;
-    startedAt: string;
-    finishedAt?: string | null;
-    discoveredCount?: number | null;
-    pendingCount?: number | null;
-    approvedCount?: number | null;
-    rejectedCount?: number | null;
-    duplicateCount?: number | null;
-    unavailableCount?: number | null;
-    errorMessage?: string | null;
-  } | null;
-};
-
-export type FilmmakingAgentAction =
-  | 'discovery'
-  | 'classification'
-  | 'availability'
-  | 'revalidate';
-
-export type FilmmakingAdminVideo = {
-  id: string;
-  slug: string;
-  title: string;
-  status: string;
-  thumbnailUrl: string | null;
-  channelName: string | null;
-  language: string;
-  contentType: string;
-  videoUrl: string | null;
-  embedUrl: string | null;
-  platform: string;
-  description?: string | null;
-  qualityScore: number | null;
-  relevanceScore: number | null;
-  languageConfidence?: number | null;
-  classificationReason?: string | null;
-  rejectionReason?: string | null;
-  reviewNote?: string | null;
-  isEducational?: boolean;
-  departments: { id: string; code: string; slug: string; nameEn: string; nameKn?: string | null }[];
-  topics: { id: string; slug: string; nameEn: string; nameKn?: string | null; departmentId?: string }[];
-  evidence?: {
-    id: string;
-    evidenceType?: string | null;
-    kind?: string | null;
-    sourceUrl?: string | null;
-    evidenceText?: string | null;
-    confidenceScore?: number | null;
-    retrievedAt?: string | null;
-  }[];
-  source?: { id: string; name: string } | null;
-  discoveredAt?: string | null;
-  createdAt?: string | null;
-};
-
-export type FilmmakingAdminVideoList = {
-  items: FilmmakingAdminVideo[];
-  page: number;
-  limit: number;
-  total: number;
-};
-
-export type FilmmakingAdminDepartment = FilmmakingDepartmentSummary & {
-  isActive: boolean;
-  _count?: { topics: number; videos: number };
-};
-
-export type FilmmakingAdminTopic = FilmmakingTopic & {
-  departmentId: string;
-  descriptionEn?: string | null;
-  descriptionKn?: string | null;
-  isActive: boolean;
-  department?: { id: string; code: string; slug: string; nameEn: string };
-};
-
-export type FilmmakingAdminSource = {
-  id: string;
-  name: string;
-  websiteUrl: string;
-  sourceType: string;
-  authorityLevel: number;
-  official: boolean;
-  active: boolean;
-  youtubeChannelId?: string | null;
-  reliabilityScore?: number | null;
-  languageSupport?: string[];
-  departments?: string[];
-};
-
 function qs(params: Record<string, string | undefined>): string {
   const sp = new URLSearchParams();
   for (const [k, v] of Object.entries(params)) {
@@ -275,149 +148,176 @@ export function useFilmmakingVideo(slug?: string) {
 
 // ── Admin hooks ─────────────────────────────────────────────────────────────
 
-export function useFilmmakingDashboard() {
+/** PENDING_REVIEW is shown to admins as "Draft"; APPROVED as "Published". */
+export type FilmmakingAdminStatus =
+  | 'PENDING_REVIEW'
+  | 'APPROVED'
+  | 'ARCHIVED'
+  | 'REJECTED'
+  | 'UNAVAILABLE'
+  | 'DISCOVERED';
+
+export type FilmmakingAdminVideo = {
+  id: string;
+  slug: string;
+  title: string;
+  status: FilmmakingAdminStatus;
+  platform: 'YOUTUBE' | 'VIMEO' | 'UPLOAD' | string;
+  thumbnailUrl: string | null;
+  channelName: string | null;
+  channelUrl: string | null;
+  videoUrl: string | null;
+  embedUrl: string | null;
+  description?: string | null;
+  sortOrder: number;
+  departments: { id: string; code: string; slug: string; nameEn: string }[];
+  createdAt?: string | null;
+};
+
+export type FilmmakingAdminVideoList = {
+  items: FilmmakingAdminVideo[];
+  page: number;
+  limit: number;
+  total: number;
+};
+
+export type FilmmakingAdminDepartment = FilmmakingDepartmentSummary & {
+  isActive: boolean;
+  publishedCount: number;
+  _count?: { topics: number; videos: number };
+};
+
+export type FilmmakingLinkPreview = {
+  platform: string;
+  externalVideoId: string;
+  videoUrl: string;
+  title: string | null;
+  channelName: string | null;
+  channelUrl: string | null;
+  thumbnailUrl: string | null;
+  available: boolean;
+  existing: { id: string; title: string; status: string } | null;
+};
+
+export type FilmmakingVideoPatch = {
+  title?: string;
+  channelName?: string | null;
+  channelUrl?: string | null;
+  description?: string | null;
+  departmentId?: string;
+};
+
+const ADMIN_KEY = ['admin', 'filmmaking'] as const;
+
+function useInvalidateFilmmaking() {
+  const qc = useQueryClient();
+  return () => {
+    void qc.invalidateQueries({ queryKey: ADMIN_KEY });
+    void qc.invalidateQueries({ queryKey: ['filmmaking'] });
+  };
+}
+
+export function useAdminFilmmakingDepartments() {
   return useQuery({
-    queryKey: ['admin', 'filmmaking', 'dashboard'],
-    queryFn: () => apiGet<{ data: FilmmakingDashboard }>('/admin/filmmaking/dashboard'),
+    queryKey: [...ADMIN_KEY, 'departments'],
+    queryFn: () => apiGet<{ data: FilmmakingAdminDepartment[] }>('/admin/filmmaking/departments'),
     staleTime: 15_000,
     retry: 0,
   });
 }
 
-export function useFilmmakingAgentStatus(opts?: { pollWhenRunning?: boolean }) {
-  const poll = opts?.pollWhenRunning !== false;
+export function useAdminFilmmakingVideos(params: Record<string, string | undefined>, enabled = true) {
   return useQuery({
-    queryKey: ['admin', 'filmmaking', 'agent-status'],
-    queryFn: () => apiGet<{ data: FilmmakingAgentStatus }>('/admin/filmmaking/agent/status'),
-    staleTime: 5_000,
-    retry: 0,
-    refetchInterval: (query) => {
-      if (!poll) return false;
-      return query.state.data?.data?.running ? 2_000 : false;
-    },
-  });
-}
-
-export function useRunFilmmakingAgent() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: (body: {
-      action: FilmmakingAgentAction;
-      language?: string;
-      departmentCodes?: string[];
-      trustedSourcesOnly?: boolean;
-      publishedAfter?: string;
-      limit?: number;
-    }) => apiPost<{ data: { runId: string; status: string } }>('/admin/filmmaking/agent/run', body),
-    onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: ['admin', 'filmmaking', 'agent-status'] });
-      void qc.invalidateQueries({ queryKey: ['admin', 'filmmaking', 'dashboard'] });
-    },
-  });
-}
-
-export function useStopFilmmakingAgent() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: () => apiPost<{ data: unknown }>('/admin/filmmaking/agent/stop'),
-    onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: ['admin', 'filmmaking', 'agent-status'] });
-    },
-  });
-}
-
-export function useSubmitFilmmakingUrl() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: (body: {
-      url: string;
-      title?: string;
-      learningNotes?: string;
-      departmentCodes?: string[];
-      topicSlugs?: string[];
-    }) => apiPost<{ data: FilmmakingAdminVideo }>('/admin/filmmaking/videos/submit', body),
-    onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: ['admin', 'filmmaking'] });
-    },
-  });
-}
-
-export function useAdminFilmmakingVideos(params: Record<string, string | undefined> = {}) {
-  return useQuery({
-    queryKey: ['admin', 'filmmaking', 'videos', params],
+    queryKey: [...ADMIN_KEY, 'videos', params],
     queryFn: () =>
       apiGet<{ data: FilmmakingAdminVideoList }>(`/admin/filmmaking/videos${qs(params)}`),
+    enabled,
     staleTime: 10_000,
     retry: 0,
   });
 }
 
-export function useApproveFilmmakingVideo() {
-  const qc = useQueryClient();
+export function useFilmmakingLinkPreview() {
   return useMutation({
-    mutationFn: ({ id, note }: { id: string; note?: string }) =>
-      apiPost<{ data: FilmmakingAdminVideo }>(`/admin/filmmaking/videos/${id}/approve`, { note }),
-    onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: ['admin', 'filmmaking'] });
-    },
+    mutationFn: (url: string) =>
+      apiGet<{ data: FilmmakingLinkPreview }>(
+        `/admin/filmmaking/link-preview${qs({ url })}`,
+      ),
   });
 }
 
-export function useRejectFilmmakingVideo() {
-  const qc = useQueryClient();
+export function useAddFilmmakingLink() {
+  const invalidate = useInvalidateFilmmaking();
   return useMutation({
-    mutationFn: ({ id, reason }: { id: string; reason?: string }) =>
-      apiPost<{ data: FilmmakingAdminVideo }>(`/admin/filmmaking/videos/${id}/reject`, { reason }),
-    onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: ['admin', 'filmmaking'] });
-    },
+    mutationFn: (body: {
+      url: string;
+      departmentId: string;
+      title: string;
+      channelName?: string;
+      description?: string;
+      publish: boolean;
+    }) => apiPost<{ data: FilmmakingAdminVideo }>('/admin/filmmaking/videos/submit', body),
+    onSuccess: invalidate,
   });
 }
 
-export function useArchiveFilmmakingVideo() {
-  const qc = useQueryClient();
+export function useUploadFilmmakingVideo() {
+  const invalidate = useInvalidateFilmmaking();
   return useMutation({
-    mutationFn: ({ id, note }: { id: string; note?: string }) =>
-      apiPost<{ data: FilmmakingAdminVideo }>(`/admin/filmmaking/videos/${id}/archive`, { note }),
-    onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: ['admin', 'filmmaking'] });
-    },
+    mutationFn: (form: FormData) =>
+      apiPostForm<{ data: FilmmakingAdminVideo }>('/admin/filmmaking/videos/upload', form),
+    onSuccess: invalidate,
   });
 }
 
 export function usePatchFilmmakingVideo() {
-  const qc = useQueryClient();
+  const invalidate = useInvalidateFilmmaking();
   return useMutation({
-    mutationFn: ({
-      id,
-      ...body
-    }: {
-      id: string;
-      title?: string;
-      description?: string | null;
-      channelName?: string | null;
-      contentType?: string;
-      language?: string;
-      departmentCodes?: string[];
-      classificationReason?: string | null;
-    }) => apiPatch<{ data: FilmmakingAdminVideo }>(`/admin/filmmaking/videos/${id}`, body),
-    onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: ['admin', 'filmmaking'] });
-    },
+    mutationFn: ({ id, ...body }: FilmmakingVideoPatch & { id: string }) =>
+      apiPatch<{ data: FilmmakingAdminVideo }>(`/admin/filmmaking/videos/${id}`, body),
+    onSuccess: invalidate,
   });
 }
 
-export function useAdminFilmmakingDepartments() {
-  return useQuery({
-    queryKey: ['admin', 'filmmaking', 'departments'],
-    queryFn: () => apiGet<{ data: FilmmakingAdminDepartment[] }>('/admin/filmmaking/departments'),
-    staleTime: 30_000,
-    retry: 0,
+export type FilmmakingStatusAction = 'approve' | 'unpublish' | 'archive';
+
+export function useSetFilmmakingVideoStatus() {
+  const invalidate = useInvalidateFilmmaking();
+  return useMutation({
+    mutationFn: ({ id, action }: { id: string; action: FilmmakingStatusAction }) =>
+      apiPost<{ data: FilmmakingAdminVideo }>(`/admin/filmmaking/videos/${id}/${action}`),
+    onSuccess: invalidate,
+  });
+}
+
+export function useDeleteFilmmakingVideo() {
+  const invalidate = useInvalidateFilmmaking();
+  return useMutation({
+    mutationFn: (id: string) => apiDelete<{ data: unknown }>(`/admin/filmmaking/videos/${id}`),
+    onSuccess: invalidate,
+  });
+}
+
+export function useReorderFilmmakingVideos() {
+  const invalidate = useInvalidateFilmmaking();
+  return useMutation({
+    mutationFn: (body: { departmentId: string; videoIds: string[] }) =>
+      apiPost<{ data: unknown }>('/admin/filmmaking/videos/reorder', body),
+    onSuccess: invalidate,
+  });
+}
+
+export function useCreateFilmmakingDepartment() {
+  const invalidate = useInvalidateFilmmaking();
+  return useMutation({
+    mutationFn: (body: { nameEn: string; descriptionEn?: string }) =>
+      apiPost<{ data: FilmmakingAdminDepartment }>('/admin/filmmaking/departments', body),
+    onSuccess: invalidate,
   });
 }
 
 export function usePatchFilmmakingDepartment() {
-  const qc = useQueryClient();
+  const invalidate = useInvalidateFilmmaking();
   return useMutation({
     mutationFn: ({
       id,
@@ -428,30 +328,24 @@ export function usePatchFilmmakingDepartment() {
       descriptionEn?: string | null;
       isActive?: boolean;
     }) => apiPatch<{ data: FilmmakingAdminDepartment }>(`/admin/filmmaking/departments/${id}`, body),
-    onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: ['admin', 'filmmaking', 'departments'] });
-      void qc.invalidateQueries({ queryKey: ['filmmaking', 'departments'] });
-    },
+    onSuccess: invalidate,
   });
 }
 
-export function useAdminFilmmakingTopics(departmentId?: string) {
-  return useQuery({
-    queryKey: ['admin', 'filmmaking', 'topics', departmentId ?? 'all'],
-    queryFn: () =>
-      apiGet<{ data: FilmmakingAdminTopic[] }>(
-        `/admin/filmmaking/topics${qs({ departmentId })}`,
-      ),
-    staleTime: 30_000,
-    retry: 0,
+export function useDeleteFilmmakingDepartment() {
+  const invalidate = useInvalidateFilmmaking();
+  return useMutation({
+    mutationFn: (id: string) =>
+      apiDelete<{ data: unknown }>(`/admin/filmmaking/departments/${id}`),
+    onSuccess: invalidate,
   });
 }
 
-export function useAdminFilmmakingSources() {
-  return useQuery({
-    queryKey: ['admin', 'filmmaking', 'sources'],
-    queryFn: () => apiGet<{ data: FilmmakingAdminSource[] }>('/admin/filmmaking/sources'),
-    staleTime: 30_000,
-    retry: 0,
+export function useReorderFilmmakingDepartments() {
+  const invalidate = useInvalidateFilmmaking();
+  return useMutation({
+    mutationFn: (ids: string[]) =>
+      apiPost<{ data: unknown }>('/admin/filmmaking/departments/reorder', { ids }),
+    onSuccess: invalidate,
   });
 }

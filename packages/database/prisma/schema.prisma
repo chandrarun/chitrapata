@@ -1259,6 +1259,8 @@ enum VideoPlatform {
   YOUTUBE
   VIMEO
   OTHER
+  /// Video file uploaded by an admin; videoUrl is an /api/uploads/... path.
+  UPLOAD
 }
 
 enum VideoContentType {
@@ -1410,6 +1412,8 @@ model FilmmakingVideo {
   reviewedAt           DateTime?
   removalRequestedAt   DateTime?
   removalRequestNote   String?                @db.Text
+  /// Admin-chosen position within its department (ascending).
+  sortOrder            Int                    @default(0)
   createdAt            DateTime               @default(now())
   updatedAt            DateTime               @updatedAt
 
@@ -1420,6 +1424,7 @@ model FilmmakingVideo {
 
   @@unique([platform, externalVideoId])
   @@index([status])
+  @@index([sortOrder])
   @@index([language])
   @@index([contentType])
   @@index([sourceId])

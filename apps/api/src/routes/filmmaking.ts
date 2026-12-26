@@ -139,8 +139,8 @@ function orderByForSort(
   if (sort === 'newest') {
     return [{ publishedAt: 'desc' }, { createdAt: 'desc' }];
   }
-  // recommended: relevance then quality then recency (scores not returned on public cards)
-  return [{ relevanceScore: 'desc' }, { qualityScore: 'desc' }, { publishedAt: 'desc' }];
+  // recommended: the admin's order within the department
+  return [{ sortOrder: 'asc' }, { createdAt: 'asc' }];
 }
 
 filmmakingRouter.get('/departments', async (_req, res, next) => {
@@ -160,13 +160,13 @@ filmmakingRouter.get('/departments', async (_req, res, next) => {
         displayOrder: true,
       },
     });
-    const data = await Promise.all(
+    const withCounts = await Promise.all(
       rows.map(async (d) => ({
         ...d,
         approvedCount: await approvedCountForDepartment(d.id),
       })),
     );
-    res.json({ data });
+    res.json({ data: withCounts.filter((d) => d.approvedCount > 0) });
   } catch (err) {
     next(err);
   }

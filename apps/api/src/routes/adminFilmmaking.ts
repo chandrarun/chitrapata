@@ -1,26 +1,142 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { Router } from 'express';
+import multer from 'multer';
 import type { Prisma } from '@prisma/client';
 import {
-  getFilmmakingAgentStatus,
-  runFilmmakingAgent,
-  stopFilmmakingAgent,
   slugify,
   fetchFilmmakingYoutubeVideos,
   youtubeThumbUrl,
   isFilmmakingYoutubeVideosListEnabled,
-  filmmakingDiscoveryDisabledMessage,
-  FILMMAKING_DISCOVERY_DISABLED_CODE,
-  FILMMAKING_SCRAPE_DISABLED_CODE,
-  type FilmmakingAgentAction,
 } from '@chitrapata/intelligence';
 import { prisma } from '../prisma.js';
 import { HttpError } from '../middleware/errorHandler.js';
 import {
   isAllowlistedEmbedUrl,
   parseFilmmakingUrl,
+  type ParsedFilmmakingUrl,
 } from '../lib/filmmakingUrl.js';
+import { uploadsRoot } from './admin.js';
+import {
+  deleteRemoteUpload,
+  persistUploadedFiles,
+  uploadKeyFromUrl,
+} from '../lib/uploadStorage.js';
 
 export const adminFilmmakingRouter = Router();
+
+const FILMMAKING_UPLOAD_FOLDER = 'filmmaking';
+const filmmakingUploadDir = path.join(uploadsRoot, FILMMAKING_UPLOAD_FOLDER);
+fs.mkdirSync(filmmakingUploadDir, { recursive: true });
+
+const VIDEO_EXTENSIONS = new Set(['.mp4', '.webm', '.mov', '.m4v']);
+const IMAGE_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp']);
+
+/** Supabase free plan caps a single object at 50 MB. */
+const MAX_VIDEO_UPLOAD_BYTES = 50 * 1024 * 1024;
+
+const tutorialUpload = multer({
+  storage: multer.diskStorage({
+    destination: (_req, _file, cb) => cb(null, filmmakingUploadDir),
+    filename: (_req, file, cb) => {
+      const ext = path.extname(file.originalname).toLowerCase();
+      cb(null, `${Date.now()}-${Math.random().toString(36).slice(2, 8)}${ext}`);
+    },
+  }),
+  limits: { fileSize: MAX_VIDEO_UPLOAD_BYTES, files: 2 },
+  fileFilter: (_req, file, cb) => {
+    const ext = path.extname(file.originalname).toLowerCase();
+    if (file.fieldname === 'video') {
+      if (!VIDEO_EXTENSIONS.has(ext) || !file.mimetype.startsWith('video/')) {
+        cb(new HttpError(400, 'Video must be an MP4, WebM or MOV file'));
+        return;
+      }
+    } else if (file.fieldname === 'thumbnail') {
+      if (!IMAGE_EXTENSIONS.has(ext) || !file.mimetype.startsWith('image/')) {
+        cb(new HttpError(400, 'Thumbnail must be a JPG, PNG or WebP image'));
+        return;
+      }
+    } else {
+      cb(new HttpError(400, `Unexpected file field "${file.fieldname}"`));
+      return;
+    }
+    cb(null, true);
+  },
+}).fields([
+  { name: 'video', maxCount: 1 },
+  { name: 'thumbnail', maxCount: 1 },
+]);
+
+function uploadPublicPath(filename: string): string {
+  return `/api/uploads/${FILMMAKING_UPLOAD_FOLDER}/${filename}`;
+}
+
+async function removeStoredUpload(url: string | null | undefined): Promise<void> {
+  if (!url) return;
+  const key = uploadKeyFromUrl(url);
+  if (!key || !key.startsWith(`${FILMMAKING_UPLOAD_FOLDER}/`)) return;
+  await fs.promises.unlink(path.join(uploadsRoot, key)).catch(() => undefined);
+  await deleteRemoteUpload(url);
+}
+
+function optionalText(value: unknown, max = 300): string | null {
+  if (typeof value !== 'string') return null;
+  const trimmed = value.trim();
+  return trimmed ? trimmed.slice(0, max) : null;
+}
+
+type OEmbedInfo = {
+  title: string | null;
+  channelName: string | null;
+  channelUrl: string | null;
+  thumbnailUrl: string | null;
+};
+
+/** Keyless title/channel lookup for a public YouTube or Vimeo link. */
+async function fetchOEmbed(parsed: ParsedFilmmakingUrl): Promise<OEmbedInfo | null> {
+  const endpoint =
+    parsed.platform === 'YOUTUBE'
+      ? `https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(parsed.videoUrl)}`
+      : `https://vimeo.com/api/oembed.json?url=${encodeURIComponent(parsed.videoUrl)}`;
+  try {
+    const res = await fetch(endpoint, { signal: AbortSignal.timeout(8000) });
+    if (!res.ok) return null;
+    const body = (await res.json()) as {
+      title?: string;
+      author_name?: string;
+      author_url?: string;
+      thumbnail_url?: string;
+    };
+    return {
+      title: body.title?.trim() || null,
+      channelName: body.author_name?.trim() || null,
+      channelUrl: body.author_url?.trim() || null,
+      thumbnailUrl: body.thumbnail_url?.trim() || null,
+    };
+  } catch {
+    return null;
+  }
+}
+
+async function findDepartmentOrThrow(departmentId: unknown) {
+  const id = typeof departmentId === 'string' ? departmentId.trim() : '';
+  if (!id) throw new HttpError(400, 'departmentId is required');
+  const dept = await prisma.filmmakingDepartment.findUnique({ where: { id } });
+  if (!dept) throw new HttpError(400, 'Department not found');
+  return dept;
+}
+
+async function nextSortOrder(departmentId: string): Promise<number> {
+  const agg = await prisma.filmmakingVideo.aggregate({
+    where: { departments: { some: { departmentId } } },
+    _max: { sortOrder: true },
+  });
+  return (agg._max.sortOrder ?? 0) + 1;
+}
+
+function publishFlag(value: unknown): boolean {
+  return value === true || value === 'true' || value === '1' || value === 'on';
+}
 
 const VIDEO_STATUSES = new Set([
   'DISCOVERED',
@@ -119,222 +235,59 @@ async function uniqueVideoSlug(base: string): Promise<string> {
   return slug;
 }
 
-function isBusyError(err: unknown): boolean {
-  return Boolean(err && typeof err === 'object' && (err as { code?: string }).code === 'FILMMAKING_AGENT_BUSY');
-}
 
-function isDiscoveryDisabledError(err: unknown): boolean {
-  const code = err && typeof err === 'object' ? (err as { code?: string }).code : undefined;
-  return code === FILMMAKING_DISCOVERY_DISABLED_CODE || code === FILMMAKING_SCRAPE_DISABLED_CODE;
-}
+// ── Add tutorials ──────────────────────────────────────────────────────────
 
-// ── Dashboard ──────────────────────────────────────────────────────────────
-
-adminFilmmakingRouter.get('/dashboard', async (_req, res, next) => {
+/** Title / channel / thumbnail for a YouTube or Vimeo link, to prefill the add form. */
+adminFilmmakingRouter.get('/link-preview', async (req, res, next) => {
   try {
-    const [
-      discovered,
-      educational,
-      approved,
-      pendingReview,
-      rejected,
-      unavailable,
-      archived,
-      trustedSources,
-      duplicateRuns,
-      byDeptRaw,
-    ] = await Promise.all([
-      prisma.filmmakingVideo.count(),
-      prisma.filmmakingVideo.count({ where: { isEducational: true } }),
-      prisma.filmmakingVideo.count({ where: { status: 'APPROVED' } }),
-      prisma.filmmakingVideo.count({ where: { status: 'PENDING_REVIEW' } }),
-      prisma.filmmakingVideo.count({ where: { status: 'REJECTED' } }),
-      prisma.filmmakingVideo.count({ where: { status: 'UNAVAILABLE' } }),
-      prisma.filmmakingVideo.count({ where: { status: 'ARCHIVED' } }),
-      prisma.filmmakingEducationalSource.count({ where: { active: true } }),
-      prisma.filmmakingAgentRun.aggregate({ _sum: { duplicateCount: true } }),
-      prisma.filmmakingDepartment.findMany({
-        where: { isActive: true },
-        orderBy: { displayOrder: 'asc' },
-        select: { id: true, code: true, nameEn: true },
+    const url = typeof req.query.url === 'string' ? req.query.url.trim() : '';
+    const parsed = parseFilmmakingUrl(url);
+    if (!parsed) throw new HttpError(400, 'Paste a YouTube or Vimeo video link');
+
+    const [info, existing] = await Promise.all([
+      fetchOEmbed(parsed),
+      prisma.filmmakingVideo.findUnique({
+        where: {
+          platform_externalVideoId: {
+            platform: parsed.platform,
+            externalVideoId: parsed.externalVideoId,
+          },
+        },
+        select: { id: true, title: true, status: true },
       }),
     ]);
 
-    const byDepartment = await Promise.all(
-      byDeptRaw.map(async (d) => ({
-        code: d.code,
-        nameEn: d.nameEn,
-        approved: await prisma.filmmakingVideoDepartment.count({
-          where: { departmentId: d.id, video: { status: 'APPROVED' } },
-        }),
-      })),
-    );
-
-    void archived;
     res.json({
       data: {
-        discovered,
-        educational,
-        approved,
-        pendingReview,
-        rejected,
-        duplicates: duplicateRuns._sum.duplicateCount ?? 0,
-        unavailable,
-        trustedSources,
-        byDepartment,
+        platform: parsed.platform,
+        externalVideoId: parsed.externalVideoId,
+        videoUrl: parsed.videoUrl,
+        embedUrl: parsed.embedUrl,
+        title: info?.title ?? null,
+        channelName: info?.channelName ?? null,
+        channelUrl: info?.channelUrl ?? null,
+        thumbnailUrl:
+          parsed.platform === 'YOUTUBE'
+            ? youtubeThumbUrl(parsed.externalVideoId)
+            : (info?.thumbnailUrl ?? null),
+        available: info != null,
+        existing,
       },
     });
   } catch (err) {
     next(err);
   }
 });
-
-// ── Agent ──────────────────────────────────────────────────────────────────
-
-adminFilmmakingRouter.get('/agent/status', async (_req, res, next) => {
-  try {
-    const status = getFilmmakingAgentStatus();
-    const lastRun = await prisma.filmmakingAgentRun.findFirst({
-      orderBy: { startedAt: 'desc' },
-    });
-    res.json({
-      data: {
-        running: status.running,
-        activeRunId: status.activeRunId,
-        stopRequested: status.stopRequested,
-        status: status.status,
-        action: status.action,
-        phase: status.phase,
-        index: status.index,
-        total: status.total,
-        currentLabel: status.currentLabel,
-        counters: status.counters,
-        recentOutcomes: status.recentOutcomes,
-        error: status.error,
-        lastRun,
-      },
-    });
-  } catch (err) {
-    next(err);
-  }
-});
-
-adminFilmmakingRouter.post('/agent/run', async (req, res, next) => {
-  try {
-    const body = req.body ?? {};
-    const action = String(body.action ?? 'discovery') as FilmmakingAgentAction;
-    const allowed: FilmmakingAgentAction[] = [
-      'discovery',
-      'classification',
-      'availability',
-      'revalidate',
-    ];
-    if (!allowed.includes(action)) {
-      throw new HttpError(400, 'action must be discovery|classification|availability|revalidate');
-    }
-
-    if (action === 'discovery') {
-      throw new HttpError(403, filmmakingDiscoveryDisabledMessage());
-    }
-
-    if (getFilmmakingAgentStatus().running) {
-      throw new HttpError(409, 'Filmmaking agent is already running');
-    }
-
-    const runPromise = runFilmmakingAgent({
-      action,
-      language: body.language,
-      departmentCodes: Array.isArray(body.departmentCodes) ? body.departmentCodes : undefined,
-      trustedSourcesOnly: Boolean(body.trustedSourcesOnly),
-      publishedAfter: body.publishedAfter ? String(body.publishedAfter) : undefined,
-      limit: body.limit != null ? Number(body.limit) : undefined,
-      prisma,
-    });
-
-    // Wait until run row exists (or fails fast with BUSY / credentials)
-    let runId: string | null = null;
-    for (let i = 0; i < 100; i++) {
-      const st = getFilmmakingAgentStatus();
-      if (st.activeRunId) {
-        runId = st.activeRunId;
-        break;
-      }
-      const raced = await Promise.race([
-        runPromise.then(
-          (r) => ({ kind: 'done' as const, r }),
-          (e) => ({ kind: 'err' as const, e }),
-        ),
-        new Promise<{ kind: 'wait' }>((r) => setTimeout(() => r({ kind: 'wait' }), 25)),
-      ]);
-      if (raced.kind === 'err') {
-        if (isBusyError(raced.e)) throw new HttpError(409, 'Filmmaking agent is already running');
-        if (isDiscoveryDisabledError(raced.e)) {
-          throw new HttpError(403, filmmakingDiscoveryDisabledMessage());
-        }
-        throw raced.e;
-      }
-      if (raced.kind === 'done') {
-        res.status(200).json({
-          data: { runId: raced.r.runId, status: raced.r.status },
-        });
-        return;
-      }
-    }
-
-    if (!runId) {
-      const result = await runPromise;
-      res.status(200).json({ data: { runId: result.runId, status: result.status } });
-      return;
-    }
-
-    // Let the agent continue in background; surface RUNNING
-    void runPromise.catch((e) => console.error('[filmmaking-agent]', e));
-    res.status(202).json({ data: { runId, status: 'RUNNING' } });
-  } catch (err) {
-    if (isBusyError(err)) {
-      next(new HttpError(409, 'Filmmaking agent is already running'));
-      return;
-    }
-    next(err);
-  }
-});
-
-adminFilmmakingRouter.post('/agent/stop', async (_req, res, next) => {
-  try {
-    const result = stopFilmmakingAgent();
-    res.json({ data: result });
-  } catch (err) {
-    next(err);
-  }
-});
-
-adminFilmmakingRouter.get('/agent/runs', async (req, res, next) => {
-  try {
-    const page = Math.max(1, Number(req.query.page ?? 1) || 1);
-    const limit = Math.min(50, Math.max(1, Number(req.query.limit ?? 20) || 20));
-    const [total, items] = await Promise.all([
-      prisma.filmmakingAgentRun.count(),
-      prisma.filmmakingAgentRun.findMany({
-        orderBy: { startedAt: 'desc' },
-        skip: (page - 1) * limit,
-        take: limit,
-      }),
-    ]);
-    res.json({ data: { items, page, limit, total } });
-  } catch (err) {
-    next(err);
-  }
-});
-
-// ── Manual submit ──────────────────────────────────────────────────────────
 
 adminFilmmakingRouter.post('/videos/submit', async (req, res, next) => {
   try {
-    const url = String(req.body?.url ?? '').trim();
+    const body = req.body ?? {};
+    const url = String(body.url ?? '').trim();
     if (!url) throw new HttpError(400, 'url is required');
 
     const parsed = parseFilmmakingUrl(url);
-    if (!parsed) throw new HttpError(400, 'Invalid or non-allowlisted video URL (YouTube/Vimeo only)');
+    if (!parsed) throw new HttpError(400, 'Paste a YouTube or Vimeo video link');
 
     const existing = await prisma.filmmakingVideo.findUnique({
       where: {
@@ -343,74 +296,60 @@ adminFilmmakingRouter.post('/videos/submit', async (req, res, next) => {
           externalVideoId: parsed.externalVideoId,
         },
       },
+      select: { title: true },
     });
-    if (existing) throw new HttpError(409, 'Duplicate video for this platform and external id');
+    if (existing) throw new HttpError(409, `This video is already in the library as "${existing.title}"`);
 
-    const editorialTitle = typeof req.body?.title === 'string' ? req.body.title.trim() : '';
-    const learningNotes =
-      typeof req.body?.learningNotes === 'string' ? req.body.learningNotes.trim() || null : null;
-    const submittedBy =
-      typeof req.body?.submittedBy === 'string' ? req.body.submittedBy.trim() || null : null;
+    const dept = await findDepartmentOrThrow(body.departmentId);
 
-    // Do not invent titles. Optional single-ID videos.list only when policy env is on.
-    let title = editorialTitle;
-    let description: string | null = null;
-    let thumbnailUrl: string | null = null;
-    let channelName: string | null = null;
+    let title = optionalText(body.title, 200);
+    let channelName = optionalText(body.channelName, 120);
+    let channelUrl = optionalText(body.channelUrl, 300);
+    let description: string | null = optionalText(body.description, 5000);
+    let thumbnailUrl: string | null =
+      parsed.platform === 'YOUTUBE' ? youtubeThumbUrl(parsed.externalVideoId) : null;
     let channelId: string | null = null;
-    let channelUrl: string | null = null;
     let durationSeconds: number | null = null;
     let publishedAt: Date | null = null;
-    let metaSource = 'editorial_only';
+    let metaSource = 'admin';
 
     if (parsed.platform === 'YOUTUBE' && isFilmmakingYoutubeVideosListEnabled()) {
       const [meta] = await fetchFilmmakingYoutubeVideos([parsed.externalVideoId]);
       if (meta?.available) {
         metaSource = 'youtube_videos_list';
-        if (!title) title = meta.title?.trim() || '';
-        description = meta.description || null;
-        thumbnailUrl = meta.thumbnailUrl ?? youtubeThumbUrl(parsed.externalVideoId);
-        channelName = meta.channelTitle ?? null;
+        title ??= meta.title?.trim() || null;
+        channelName ??= meta.channelTitle ?? null;
+        description ??= meta.description || null;
+        thumbnailUrl = meta.thumbnailUrl ?? thumbnailUrl;
         channelId = meta.channelId ?? null;
-        channelUrl = meta.channelId
-          ? `https://www.youtube.com/channel/${meta.channelId}`
-          : null;
+        if (!channelUrl && meta.channelId) {
+          channelUrl = `https://www.youtube.com/channel/${meta.channelId}`;
+        }
         durationSeconds = meta.durationSeconds ?? null;
         publishedAt = meta.publishedAt ? new Date(meta.publishedAt) : null;
       }
     }
 
-    if (!title) {
-      throw new HttpError(
-        400,
-        'title is required (editorial title). Enable FILMMAKING_YOUTUBE_VIDEOS_LIST_ENABLED only after API use-case approval to fill metadata from videos.list.',
-      );
+    if (!title || !channelName || (!thumbnailUrl && parsed.platform === 'VIMEO')) {
+      const info = await fetchOEmbed(parsed);
+      if (info) {
+        if (metaSource === 'admin') metaSource = 'oembed';
+        title ??= info.title;
+        channelName ??= info.channelName;
+        channelUrl ??= info.channelUrl;
+        thumbnailUrl ??= info.thumbnailUrl;
+      }
     }
 
-    const departmentCodes: string[] = Array.isArray(req.body?.departmentCodes)
-      ? req.body.departmentCodes.map(String)
-      : [];
-    const topicSlugs: string[] = Array.isArray(req.body?.topicSlugs)
-      ? req.body.topicSlugs.map(String)
-      : [];
+    if (!title) throw new HttpError(400, 'Enter a title for this tutorial');
 
-    const departments = departmentCodes.length
-      ? await prisma.filmmakingDepartment.findMany({
-          where: { code: { in: departmentCodes }, isActive: true },
-        })
-      : [];
-    const topics = topicSlugs.length
-      ? await prisma.filmmakingTopic.findMany({
-          where: { slug: { in: topicSlugs }, isActive: true },
-        })
-      : [];
-
-    const slug = await uniqueVideoSlug(title);
+    const publish = publishFlag(body.publish);
+    const now = new Date();
     const video = await prisma.filmmakingVideo.create({
       data: {
         title,
         titleEn: title,
-        slug,
+        slug: await uniqueVideoSlug(title),
         description,
         descriptionEn: description,
         platform: parsed.platform,
@@ -421,34 +360,19 @@ adminFilmmakingRouter.post('/videos/submit', async (req, res, next) => {
         channelName,
         channelId,
         channelUrl,
-        language: 'ENGLISH',
         durationSeconds,
         publishedAt,
         contentType: 'TUTORIAL',
         isEducational: true,
-        status: 'PENDING_REVIEW',
+        status: publish ? 'APPROVED' : 'PENDING_REVIEW',
+        sortOrder: await nextSortOrder(dept.id),
         sourceUrl: parsed.videoUrl,
-        discoveredAt: new Date(),
-        lastCheckedAt: new Date(),
-        classificationReason: `Manual admin submit (${metaSource})`,
-        learningNotes,
-        reviewedBy: submittedBy,
-        departments: {
-          create: departments.map((d) => ({ departmentId: d.id, confidenceScore: 1 })),
-        },
-        topics: {
-          create: topics.map((t) => ({ topicId: t.id, confidenceScore: 1 })),
-        },
-        evidence: {
-          create: [
-            {
-              evidenceType: 'SOURCE_METADATA',
-              sourceUrl: parsed.videoUrl,
-              evidenceText: `Manual admin URL submit; metadata=${metaSource}; no page scrape; no download`,
-              confidenceScore: 1,
-            },
-          ],
-        },
+        discoveredAt: now,
+        lastCheckedAt: now,
+        classificationReason: `Added by admin (${metaSource})`,
+        reviewedBy: 'admin',
+        reviewedAt: publish ? now : null,
+        departments: { create: [{ departmentId: dept.id, confidenceScore: 1 }] },
       },
       include: videoInclude,
     });
@@ -459,13 +383,90 @@ adminFilmmakingRouter.post('/videos/submit', async (req, res, next) => {
   }
 });
 
-// ── Videos review / library ────────────────────────────────────────────────
+adminFilmmakingRouter.post(
+  '/videos/upload',
+  (req, res, next) => {
+    tutorialUpload(req, res, (err: unknown) => {
+      if (err instanceof multer.MulterError) {
+        next(
+          err.code === 'LIMIT_FILE_SIZE'
+            ? new HttpError(413, 'Video is larger than 50 MB. Upload it to YouTube and add the link instead.')
+            : new HttpError(400, err.message),
+        );
+        return;
+      }
+      next(err);
+    });
+  },
+  async (req, res, next) => {
+    const files = (req.files ?? {}) as Record<string, Express.Multer.File[]>;
+    const videoFile = files.video?.[0];
+    const thumbFile = files.thumbnail?.[0];
+    const cleanup = async () => {
+      for (const f of [videoFile, thumbFile]) {
+        if (f) await fs.promises.unlink(f.path).catch(() => undefined);
+      }
+    };
+    try {
+      if (!videoFile) throw new HttpError(400, 'Choose a video file to upload');
+      const body = req.body ?? {};
+      const dept = await findDepartmentOrThrow(body.departmentId);
+      const title = optionalText(body.title, 200);
+      if (!title) throw new HttpError(400, 'Enter a title for this tutorial');
+
+      const uploaded = [videoFile, ...(thumbFile ? [thumbFile] : [])];
+      await persistUploadedFiles(FILMMAKING_UPLOAD_FOLDER, uploaded);
+
+      const publish = publishFlag(body.publish);
+      const now = new Date();
+      const videoUrl = uploadPublicPath(videoFile.filename);
+      const description = optionalText(body.description, 5000);
+      const video = await prisma.filmmakingVideo.create({
+        data: {
+          title,
+          titleEn: title,
+          slug: await uniqueVideoSlug(title),
+          description,
+          descriptionEn: description,
+          platform: 'UPLOAD',
+          externalVideoId: videoFile.filename,
+          videoUrl,
+          embedUrl: null,
+          thumbnailUrl: thumbFile ? uploadPublicPath(thumbFile.filename) : null,
+          channelName: optionalText(body.channelName, 120),
+          channelUrl: optionalText(body.channelUrl, 300),
+          contentType: 'TUTORIAL',
+          isEducational: true,
+          status: publish ? 'APPROVED' : 'PENDING_REVIEW',
+          sortOrder: await nextSortOrder(dept.id),
+          sourceUrl: videoUrl,
+          discoveredAt: now,
+          lastCheckedAt: now,
+          classificationReason: 'Uploaded by admin',
+          reviewedBy: 'admin',
+          reviewedAt: publish ? now : null,
+          departments: { create: [{ departmentId: dept.id, confidenceScore: 1 }] },
+        },
+        include: videoInclude,
+      });
+
+      res.status(201).json({ data: mapAdminVideo(video) });
+    } catch (err) {
+      await cleanup();
+      next(err);
+    }
+  },
+);
+
+// ── Videos library ─────────────────────────────────────────────────────────
 
 adminFilmmakingRouter.get('/videos', async (req, res, next) => {
   try {
     const page = Math.max(1, Number(req.query.page ?? 1) || 1);
-    const limit = Math.min(100, Math.max(1, Number(req.query.limit ?? 30) || 30));
+    const limit = Math.min(200, Math.max(1, Number(req.query.limit ?? 30) || 30));
     const status = typeof req.query.status === 'string' ? req.query.status.trim() : '';
+    const departmentId =
+      typeof req.query.departmentId === 'string' ? req.query.departmentId.trim() : '';
     const department = typeof req.query.department === 'string' ? req.query.department.trim() : '';
     const search =
       (typeof req.query.search === 'string' ? req.query.search.trim() : '') ||
@@ -475,7 +476,11 @@ adminFilmmakingRouter.get('/videos', async (req, res, next) => {
     if (status && status !== 'ALL' && VIDEO_STATUSES.has(status)) {
       where.status = status as FilmmakingVideoStatus;
     }
-    if (department) {
+    if (departmentId === 'none') {
+      where.departments = { none: {} };
+    } else if (departmentId) {
+      where.departments = { some: { departmentId } };
+    } else if (department) {
       where.departments = {
         some: {
           OR: [
@@ -494,12 +499,17 @@ adminFilmmakingRouter.get('/videos', async (req, res, next) => {
       ];
     }
 
+    const orderBy: Prisma.FilmmakingVideoOrderByWithRelationInput[] =
+      departmentId || department
+        ? [{ sortOrder: 'asc' }, { createdAt: 'asc' }]
+        : [{ createdAt: 'desc' }];
+
     const [total, rows] = await Promise.all([
       prisma.filmmakingVideo.count({ where }),
       prisma.filmmakingVideo.findMany({
         where,
         include: videoInclude,
-        orderBy: [{ discoveredAt: 'desc' }, { createdAt: 'desc' }],
+        orderBy,
         skip: (page - 1) * limit,
         take: limit,
       }),
@@ -513,6 +523,32 @@ adminFilmmakingRouter.get('/videos', async (req, res, next) => {
         total,
       },
     });
+  } catch (err) {
+    next(err);
+  }
+});
+
+/** Persist the admin's order for one department: `videoIds` top to bottom. */
+adminFilmmakingRouter.post('/videos/reorder', async (req, res, next) => {
+  try {
+    const dept = await findDepartmentOrThrow(req.body?.departmentId);
+    const ids: string[] = Array.isArray(req.body?.videoIds) ? req.body.videoIds.map(String) : [];
+    if (!ids.length) throw new HttpError(400, 'videoIds is required');
+    if (new Set(ids).size !== ids.length) throw new HttpError(400, 'videoIds contains duplicates');
+
+    const inDept = await prisma.filmmakingVideo.count({
+      where: { id: { in: ids }, departments: { some: { departmentId: dept.id } } },
+    });
+    if (inDept !== ids.length) {
+      throw new HttpError(400, 'Every video must belong to the selected department');
+    }
+
+    await prisma.$transaction(
+      ids.map((id, index) =>
+        prisma.filmmakingVideo.update({ where: { id }, data: { sortOrder: index + 1 } }),
+      ),
+    );
+    res.json({ data: { departmentId: dept.id, count: ids.length } });
   } catch (err) {
     next(err);
   }
@@ -533,7 +569,10 @@ adminFilmmakingRouter.get('/videos/:id', async (req, res, next) => {
 
 adminFilmmakingRouter.patch('/videos/:id', async (req, res, next) => {
   try {
-    const existing = await prisma.filmmakingVideo.findUnique({ where: { id: req.params.id } });
+    const existing = await prisma.filmmakingVideo.findUnique({
+      where: { id: req.params.id },
+      include: { departments: { select: { departmentId: true } } },
+    });
     if (!existing) throw new HttpError(404, 'Video not found');
 
     const body = req.body ?? {};
@@ -541,75 +580,46 @@ adminFilmmakingRouter.patch('/videos/:id', async (req, res, next) => {
       throw new HttpError(400, 'embedUrl must be an allowlisted YouTube/Vimeo embed');
     }
 
-    if (Array.isArray(body.departmentCodes) || Array.isArray(body.departmentSlugs)) {
-      const codes = Array.isArray(body.departmentCodes) ? body.departmentCodes.map(String) : [];
-      const slugs = Array.isArray(body.departmentSlugs) ? body.departmentSlugs.map(String) : [];
-      const depts =
-        codes.length || slugs.length
-          ? await prisma.filmmakingDepartment.findMany({
-              where: {
-                OR: [
-                  ...(codes.length ? [{ code: { in: codes } }] : []),
-                  ...(slugs.length ? [{ slug: { in: slugs } }] : []),
-                ],
-              },
-            })
-          : [];
-      await prisma.filmmakingVideoDepartment.deleteMany({ where: { videoId: existing.id } });
-      if (depts.length) {
-        await prisma.filmmakingVideoDepartment.createMany({
-          data: depts.map((d) => ({ videoId: existing.id, departmentId: d.id, confidenceScore: 1 })),
-        });
-      }
-    }
-
-    if (Array.isArray(body.topicSlugs) || Array.isArray(body.topicIds)) {
-      const slugs = Array.isArray(body.topicSlugs) ? body.topicSlugs.map(String) : [];
-      const ids = Array.isArray(body.topicIds) ? body.topicIds.map(String) : [];
-      const topics =
-        slugs.length || ids.length
-          ? await prisma.filmmakingTopic.findMany({
-              where: {
-                OR: [
-                  ...(slugs.length ? [{ slug: { in: slugs } }] : []),
-                  ...(ids.length ? [{ id: { in: ids } }] : []),
-                ],
-              },
-            })
-          : [];
-      await prisma.filmmakingVideoTopic.deleteMany({ where: { videoId: existing.id } });
-      if (topics.length) {
-        await prisma.filmmakingVideoTopic.createMany({
-          data: topics.map((t) => ({ videoId: existing.id, topicId: t.id, confidenceScore: 1 })),
-        });
-      }
-    }
-
     const data: Prisma.FilmmakingVideoUpdateInput = {};
-    if (body.title != null) data.title = String(body.title);
-    if (body.titleEn !== undefined) data.titleEn = body.titleEn;
-    if (body.titleKn !== undefined) data.titleKn = body.titleKn;
-    if (body.description !== undefined) data.description = body.description;
-    if (body.descriptionEn !== undefined) data.descriptionEn = body.descriptionEn;
-    if (body.descriptionKn !== undefined) data.descriptionKn = body.descriptionKn;
-    if (body.learningNotes !== undefined) data.learningNotes = body.learningNotes;
-    if (body.channelName !== undefined) data.channelName = body.channelName;
-    if (body.channelUrl !== undefined) data.channelUrl = body.channelUrl;
-    if (body.thumbnailUrl !== undefined) data.thumbnailUrl = body.thumbnailUrl;
-    if (body.removalRequestNote !== undefined) data.removalRequestNote = body.removalRequestNote;
+
+    if (body.departmentId !== undefined) {
+      const dept = await findDepartmentOrThrow(body.departmentId);
+      const current = existing.departments.map((d) => d.departmentId);
+      if (current.length !== 1 || current[0] !== dept.id) {
+        data.sortOrder = await nextSortOrder(dept.id);
+        await prisma.$transaction([
+          prisma.filmmakingVideoDepartment.deleteMany({ where: { videoId: existing.id } }),
+          prisma.filmmakingVideoDepartment.create({
+            data: { videoId: existing.id, departmentId: dept.id, confidenceScore: 1 },
+          }),
+        ]);
+      }
+    }
+
+    if (body.title !== undefined) {
+      const title = optionalText(body.title, 200);
+      if (!title) throw new HttpError(400, 'Title cannot be empty');
+      data.title = title;
+      data.titleEn = title;
+    }
+    if (body.titleKn !== undefined) data.titleKn = optionalText(body.titleKn, 200);
+    if (body.description !== undefined) {
+      const description = optionalText(body.description, 5000);
+      data.description = description;
+      data.descriptionEn = description;
+    }
+    if (body.descriptionKn !== undefined) data.descriptionKn = optionalText(body.descriptionKn, 5000);
+    if (body.learningNotes !== undefined) data.learningNotes = optionalText(body.learningNotes, 5000);
+    if (body.channelName !== undefined) data.channelName = optionalText(body.channelName, 120);
+    if (body.channelUrl !== undefined) data.channelUrl = optionalText(body.channelUrl, 300);
+    if (body.thumbnailUrl !== undefined) data.thumbnailUrl = optionalText(body.thumbnailUrl, 500);
     if (body.contentType != null && CONTENT_TYPES.has(body.contentType)) {
       data.contentType = body.contentType;
     }
     if (body.language != null && LEARNING_LANGUAGES.has(body.language)) {
       data.language = body.language;
     }
-    if (body.classificationReason !== undefined) data.classificationReason = body.classificationReason;
-    if (body.channelName !== undefined) data.channelName = body.channelName;
-    if (body.thumbnailUrl !== undefined) data.thumbnailUrl = body.thumbnailUrl;
-    // Never accept arbitrary embed hosts — only allowlisted or omit
-    if (body.embedUrl != null && isAllowlistedEmbedUrl(String(body.embedUrl))) {
-      data.embedUrl = String(body.embedUrl);
-    }
+    if (body.embedUrl != null) data.embedUrl = String(body.embedUrl);
 
     const video = await prisma.filmmakingVideo.update({
       where: { id: existing.id },
@@ -617,6 +627,22 @@ adminFilmmakingRouter.patch('/videos/:id', async (req, res, next) => {
       include: videoInclude,
     });
     res.json({ data: mapAdminVideo(video) });
+  } catch (err) {
+    next(err);
+  }
+});
+
+/** Permanently remove a tutorial (and its uploaded file, if any). */
+adminFilmmakingRouter.delete('/videos/:id', async (req, res, next) => {
+  try {
+    const existing = await prisma.filmmakingVideo.findUnique({ where: { id: req.params.id } });
+    if (!existing) throw new HttpError(404, 'Video not found');
+    await prisma.filmmakingVideo.delete({ where: { id: existing.id } });
+    if (existing.platform === 'UPLOAD') {
+      await removeStoredUpload(existing.videoUrl);
+      await removeStoredUpload(existing.thumbnailUrl);
+    }
+    res.json({ data: { id: existing.id, deleted: true } });
   } catch (err) {
     next(err);
   }
@@ -653,11 +679,25 @@ async function transitionStatus(
   return mapAdminVideo(video);
 }
 
+function reviewerFrom(body: unknown): string {
+  const value = (body as { reviewedBy?: unknown } | undefined)?.reviewedBy;
+  return typeof value === 'string' && value.trim() ? value.trim() : 'admin';
+}
+
+/** Publish: visible to visitors in its department. */
 adminFilmmakingRouter.post('/videos/:id/approve', async (req, res, next) => {
   try {
-    const reviewer =
-      typeof req.body?.reviewedBy === 'string' ? req.body.reviewedBy.trim() : 'admin';
-    const data = await transitionStatus(req.params.id, 'APPROVED', 'Approved by admin', reviewer);
+    const data = await transitionStatus(req.params.id, 'APPROVED', 'Published by admin', reviewerFrom(req.body));
+    res.json({ data });
+  } catch (err) {
+    next(err);
+  }
+});
+
+/** Back to draft: hidden from visitors but kept in the department. */
+adminFilmmakingRouter.post('/videos/:id/unpublish', async (req, res, next) => {
+  try {
+    const data = await transitionStatus(req.params.id, 'PENDING_REVIEW', 'Moved to draft by admin', reviewerFrom(req.body));
     res.json({ data });
   } catch (err) {
     next(err);
@@ -667,9 +707,7 @@ adminFilmmakingRouter.post('/videos/:id/approve', async (req, res, next) => {
 adminFilmmakingRouter.post('/videos/:id/reject', async (req, res, next) => {
   try {
     const reason = req.body?.reason ? String(req.body.reason) : 'Rejected by admin';
-    const reviewer =
-      typeof req.body?.reviewedBy === 'string' ? req.body.reviewedBy.trim() : 'admin';
-    const data = await transitionStatus(req.params.id, 'REJECTED', reason, reviewer);
+    const data = await transitionStatus(req.params.id, 'REJECTED', reason, reviewerFrom(req.body));
     res.json({ data });
   } catch (err) {
     next(err);
@@ -678,9 +716,7 @@ adminFilmmakingRouter.post('/videos/:id/reject', async (req, res, next) => {
 
 adminFilmmakingRouter.post('/videos/:id/archive', async (req, res, next) => {
   try {
-    const reviewer =
-      typeof req.body?.reviewedBy === 'string' ? req.body.reviewedBy.trim() : 'admin';
-    const data = await transitionStatus(req.params.id, 'ARCHIVED', 'Archived by admin', reviewer);
+    const data = await transitionStatus(req.params.id, 'ARCHIVED', 'Archived by admin', reviewerFrom(req.body));
     res.json({ data });
   } catch (err) {
     next(err);
@@ -694,8 +730,7 @@ adminFilmmakingRouter.post('/videos/:id/removal-request', async (req, res, next)
     if (!existing) throw new HttpError(404, 'Video not found');
     const note = typeof req.body?.note === 'string' ? req.body.note.trim() : '';
     if (!note) throw new HttpError(400, 'note is required for removal requests');
-    const reviewer =
-      typeof req.body?.reviewedBy === 'string' ? req.body.reviewedBy.trim() : 'admin';
+    const reviewer = reviewerFrom(req.body);
 
     const video = await prisma.filmmakingVideo.update({
       where: { id: existing.id },
@@ -718,82 +753,74 @@ adminFilmmakingRouter.post('/videos/:id/removal-request', async (req, res, next)
   }
 });
 
-adminFilmmakingRouter.post('/videos/:id/recheck', async (req, res, next) => {
-  try {
-    const existing = await prisma.filmmakingVideo.findUnique({ where: { id: req.params.id } });
-    if (!existing) throw new HttpError(404, 'Video not found');
-
-    if (existing.platform === 'YOUTUBE') {
-      const [meta] = await fetchFilmmakingYoutubeVideos([existing.externalVideoId]);
-      if (!meta?.checked) {
-        throw new HttpError(503, 'Could not reach YouTube to verify this video. Try again later.');
-      }
-      if (!meta.available) {
-        const data = await transitionStatus(existing.id, 'UNAVAILABLE', 'Recheck: unavailable on YouTube');
-        res.json({ data });
-        return;
-      }
-      const nextStatus: FilmmakingVideoStatus =
-        existing.status === 'UNAVAILABLE' || existing.status === 'REJECTED'
-          ? 'PENDING_REVIEW'
-          : existing.status === 'APPROVED'
-            ? 'APPROVED'
-            : 'PENDING_REVIEW';
-      const video = await prisma.filmmakingVideo.update({
-        where: { id: existing.id },
-        data: {
-          status: nextStatus,
-          title: meta.title || existing.title,
-          description: meta.description || existing.description,
-          thumbnailUrl: meta.thumbnailUrl ?? existing.thumbnailUrl,
-          durationSeconds: meta.durationSeconds ?? existing.durationSeconds,
-          channelName: meta.channelTitle ?? existing.channelName,
-          channelId: meta.channelId ?? existing.channelId,
-          lastCheckedAt: new Date(),
-        },
-        include: videoInclude,
-      });
-      res.json({ data: mapAdminVideo(video) });
-      return;
-    }
-
-    const data = await transitionStatus(existing.id, 'PENDING_REVIEW', 'Recheck requested');
-    res.json({ data });
-  } catch (err) {
-    next(err);
-  }
-});
-
-// ── Departments CRUD ───────────────────────────────────────────────────────
+// ── Departments ────────────────────────────────────────────────────────────
 
 adminFilmmakingRouter.get('/departments', async (_req, res, next) => {
   try {
-    const data = await prisma.filmmakingDepartment.findMany({
-      orderBy: { displayOrder: 'asc' },
-      include: { _count: { select: { topics: true, videos: true } } },
+    const [rows, published] = await Promise.all([
+      prisma.filmmakingDepartment.findMany({
+        orderBy: [{ displayOrder: 'asc' }, { nameEn: 'asc' }],
+        include: { _count: { select: { topics: true, videos: true } } },
+      }),
+      prisma.filmmakingVideoDepartment.groupBy({
+        by: ['departmentId'],
+        where: { video: { status: 'APPROVED' } },
+        _count: { _all: true },
+      }),
+    ]);
+    const publishedById = new Map(published.map((p) => [p.departmentId, p._count._all]));
+    res.json({
+      data: rows.map((d) => ({ ...d, publishedCount: publishedById.get(d.id) ?? 0 })),
     });
-    res.json({ data });
   } catch (err) {
     next(err);
   }
 });
+
+async function uniqueDepartmentKeys(name: string): Promise<{ code: string; slug: string }> {
+  const base = slugify(name) || `department-${Date.now()}`;
+  for (let n = 0; n < 50; n++) {
+    const slug = n === 0 ? base : `${base}-${n + 1}`;
+    const code = slug.replace(/-/g, '_').toUpperCase();
+    const clash = await prisma.filmmakingDepartment.findFirst({
+      where: { OR: [{ slug }, { code }] },
+      select: { id: true },
+    });
+    if (!clash) return { code, slug };
+  }
+  throw new HttpError(409, 'Could not create a unique department key');
+}
 
 adminFilmmakingRouter.post('/departments', async (req, res, next) => {
   try {
     const body = req.body ?? {};
-    if (!body.code || !body.slug || !body.nameEn) {
-      throw new HttpError(400, 'code, slug, and nameEn are required');
-    }
+    const nameEn = optionalText(body.nameEn, 80);
+    if (!nameEn) throw new HttpError(400, 'Department name is required');
+
+    const duplicate = await prisma.filmmakingDepartment.findFirst({
+      where: { nameEn: { equals: nameEn, mode: 'insensitive' } },
+      select: { id: true },
+    });
+    if (duplicate) throw new HttpError(409, `A department named "${nameEn}" already exists`);
+
+    const keys =
+      body.code && body.slug
+        ? { code: String(body.code), slug: String(body.slug) }
+        : await uniqueDepartmentKeys(nameEn);
+    const maxOrder = await prisma.filmmakingDepartment.aggregate({ _max: { displayOrder: true } });
+
     const data = await prisma.filmmakingDepartment.create({
       data: {
-        code: String(body.code),
-        slug: String(body.slug),
-        nameEn: String(body.nameEn),
-        nameKn: body.nameKn ?? null,
-        descriptionEn: body.descriptionEn ?? null,
-        descriptionKn: body.descriptionKn ?? null,
-        icon: body.icon ?? null,
-        displayOrder: Number(body.displayOrder ?? 0),
+        ...keys,
+        nameEn,
+        nameKn: optionalText(body.nameKn, 80),
+        descriptionEn: optionalText(body.descriptionEn, 2000),
+        descriptionKn: optionalText(body.descriptionKn, 2000),
+        icon: optionalText(body.icon, 40),
+        displayOrder:
+          body.displayOrder != null
+            ? Number(body.displayOrder)
+            : (maxOrder._max.displayOrder ?? 0) + 1,
         isActive: body.isActive !== false,
       },
     });
@@ -803,24 +830,72 @@ adminFilmmakingRouter.post('/departments', async (req, res, next) => {
   }
 });
 
+/** Persist department order: `ids` top to bottom. */
+adminFilmmakingRouter.post('/departments/reorder', async (req, res, next) => {
+  try {
+    const ids: string[] = Array.isArray(req.body?.ids) ? req.body.ids.map(String) : [];
+    if (!ids.length) throw new HttpError(400, 'ids is required');
+    const found = await prisma.filmmakingDepartment.count({ where: { id: { in: ids } } });
+    if (found !== new Set(ids).size || found !== ids.length) {
+      throw new HttpError(400, 'Unknown or duplicate department ids');
+    }
+    await prisma.$transaction(
+      ids.map((id, index) =>
+        prisma.filmmakingDepartment.update({ where: { id }, data: { displayOrder: index + 1 } }),
+      ),
+    );
+    res.json({ data: { count: ids.length } });
+  } catch (err) {
+    next(err);
+  }
+});
+
 adminFilmmakingRouter.patch('/departments/:id', async (req, res, next) => {
   try {
     const body = req.body ?? {};
+    if (body.nameEn !== undefined && !optionalText(body.nameEn, 80)) {
+      throw new HttpError(400, 'Department name cannot be empty');
+    }
     const data = await prisma.filmmakingDepartment.update({
       where: { id: req.params.id },
       data: {
         ...(body.code != null ? { code: String(body.code) } : {}),
         ...(body.slug != null ? { slug: String(body.slug) } : {}),
-        ...(body.nameEn != null ? { nameEn: String(body.nameEn) } : {}),
-        ...(body.nameKn !== undefined ? { nameKn: body.nameKn } : {}),
-        ...(body.descriptionEn !== undefined ? { descriptionEn: body.descriptionEn } : {}),
-        ...(body.descriptionKn !== undefined ? { descriptionKn: body.descriptionKn } : {}),
-        ...(body.icon !== undefined ? { icon: body.icon } : {}),
+        ...(body.nameEn != null ? { nameEn: optionalText(body.nameEn, 80)! } : {}),
+        ...(body.nameKn !== undefined ? { nameKn: optionalText(body.nameKn, 80) } : {}),
+        ...(body.descriptionEn !== undefined
+          ? { descriptionEn: optionalText(body.descriptionEn, 2000) }
+          : {}),
+        ...(body.descriptionKn !== undefined
+          ? { descriptionKn: optionalText(body.descriptionKn, 2000) }
+          : {}),
+        ...(body.icon !== undefined ? { icon: optionalText(body.icon, 40) } : {}),
         ...(body.displayOrder != null ? { displayOrder: Number(body.displayOrder) } : {}),
         ...(body.isActive != null ? { isActive: Boolean(body.isActive) } : {}),
       },
     });
     res.json({ data });
+  } catch (err) {
+    next(err);
+  }
+});
+
+/** Delete an empty department. Departments with tutorials must be emptied (moved) first. */
+adminFilmmakingRouter.delete('/departments/:id', async (req, res, next) => {
+  try {
+    const dept = await prisma.filmmakingDepartment.findUnique({
+      where: { id: req.params.id },
+      include: { _count: { select: { videos: true } } },
+    });
+    if (!dept) throw new HttpError(404, 'Department not found');
+    if (dept._count.videos > 0) {
+      throw new HttpError(409, 'Move or delete this department’s tutorials before deleting it');
+    }
+    await prisma.$transaction([
+      prisma.filmmakingTopic.deleteMany({ where: { departmentId: dept.id } }),
+      prisma.filmmakingDepartment.delete({ where: { id: dept.id } }),
+    ]);
+    res.json({ data: { id: dept.id, deleted: true } });
   } catch (err) {
     next(err);
   }

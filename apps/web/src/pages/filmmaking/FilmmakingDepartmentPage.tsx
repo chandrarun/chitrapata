@@ -115,8 +115,7 @@ export default function FilmmakingDepartmentPage() {
             ) : null}
             {dept.approvedCount != null ? (
               <p className="mt-2 text-sm text-muted">
-                {dept.approvedCount} approved{' '}
-                {dept.approvedCount === 1 ? 'resource' : 'resources'}
+                {dept.approvedCount} {dept.approvedCount === 1 ? 'tutorial' : 'tutorials'}
               </p>
             ) : null}
 
@@ -224,7 +223,7 @@ export default function FilmmakingDepartmentPage() {
               <div className="mt-10">
                 <EmptyState
                   title="No videos yet"
-                  description="Approved educational videos for this department will appear here."
+                  description="Tutorials for this department will appear here."
                 />
               </div>
             ) : (
@@ -280,6 +279,7 @@ export default function FilmmakingDepartmentPage() {
         embedUrl={modalDetail?.embedUrl}
         videoUrl={modalDetail?.videoUrl}
         channelName={modalDetail?.channelName ?? activeVideo?.channelName}
+        platform={modalDetail?.platform}
       />
     </>
   );

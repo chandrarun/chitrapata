@@ -3,7 +3,10 @@ import { ExternalLink } from 'lucide-react';
 import { Seo } from '../../components/common/Seo.tsx';
 import { Skeleton } from '../../components/common/Skeleton.tsx';
 import { EmptyState } from '../../components/common/EmptyState.tsx';
-import { isSafeEmbedUrl } from '../../components/filmmaking/FilmmakingVideoModal.tsx';
+import {
+  isSafeEmbedUrl,
+  uploadedVideoSrc,
+} from '../../components/filmmaking/FilmmakingVideoModal.tsx';
 import { useFilmmakingVideo } from '../../api/filmmakingHooks.ts';
 import { container } from '../../lib/layout.ts';
 
@@ -26,7 +29,9 @@ export default function FilmmakingVideoPage() {
   const { slug } = useParams<{ slug: string }>();
   const { data, isLoading, isError, refetch } = useFilmmakingVideo(slug);
   const video = data?.data;
-  const safeEmbed = video && isSafeEmbedUrl(video.embedUrl) ? video.embedUrl! : null;
+  const uploadSrc = video ? uploadedVideoSrc(video.platform, video.videoUrl) : null;
+  const safeEmbed =
+    video && !uploadSrc && isSafeEmbedUrl(video.embedUrl) ? video.embedUrl! : null;
 
   if (isLoading) {
     return (
@@ -84,7 +89,16 @@ export default function FilmmakingVideoPage() {
 
         <div className="mt-6 overflow-hidden rounded-xl bg-black ring-1 ring-border sm:rounded-2xl">
           <div className="aspect-video w-full">
-            {safeEmbed ? (
+            {uploadSrc ? (
+              <video
+                src={uploadSrc}
+                poster={video.thumbnailUrl ?? undefined}
+                controls
+                playsInline
+                preload="metadata"
+                className="h-full w-full"
+              />
+            ) : safeEmbed ? (
               <iframe
                 title={video.title}
                 src={safeEmbed}
@@ -150,7 +164,7 @@ export default function FilmmakingVideoPage() {
               )}
             </p>
           ) : null}
-          {video.videoUrl ? (
+          {video.videoUrl && !uploadSrc ? (
             <a
               href={video.videoUrl}
               target="_blank"
@@ -162,8 +176,9 @@ export default function FilmmakingVideoPage() {
             </a>
           ) : null}
           <p className="text-xs">
-            Chitrapata is independent and does not claim creator endorsement. Official player only —
-            we do not rehost videos.{' '}
+            {uploadSrc
+              ? 'Hosted on Chitrapata. '
+              : 'Chitrapata is independent and does not claim creator endorsement. Official player only — we do not rehost videos. '}
             <Link to="/contact" className="text-accent hover:underline">
               Report a problem
             </Link>
