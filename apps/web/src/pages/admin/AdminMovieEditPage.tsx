@@ -8,8 +8,7 @@ import { EmptyState } from '../../components/common/EmptyState.tsx';
 import { apiDelete, apiGet, apiPatch, apiPost, apiPostForm, ApiClientError } from '../../api/client.ts';
 import { container } from '../../lib/layout.ts';
 import { PersonAutocomplete } from '../../components/admin/PersonAutocomplete.tsx';
-
-const STATUSES = ['READY', 'RELEASED', 'COMPLETED'] as const;
+import { adminMovieStatuses } from '../../lib/labels.ts';
 
 const CREW_DEPARTMENTS = [
   'DIRECTOR',
@@ -465,22 +464,14 @@ export default function AdminMovieEditPage() {
                 <label>
                   <span className={labelClass}>Status</span>
                   <select value={status} onChange={(e) => setStatus(e.target.value)} className={fieldClass}>
-                    {(STATUSES as readonly string[]).includes(status)
-                      ? STATUSES.map((s) => (
-                          <option key={s} value={s}>
-                            {s.replaceAll('_', ' ')}
-                          </option>
-                        ))
-                      : [
-                          <option key={status} value={status}>
-                            {status.replaceAll('_', ' ')} (current)
-                          </option>,
-                          ...STATUSES.map((s) => (
-                            <option key={s} value={s}>
-                              {s.replaceAll('_', ' ')}
-                            </option>
-                          )),
-                        ]}
+                    {adminMovieStatuses.some((s) => s.value === status) ? null : (
+                      <option value={status}>{status.replaceAll('_', ' ')} (current)</option>
+                    )}
+                    {adminMovieStatuses.map((s) => (
+                      <option key={s.value} value={s.value}>
+                        {s.label}
+                      </option>
+                    ))}
                   </select>
                 </label>
                 <label>

@@ -129,6 +129,26 @@ export function getMovieStatusLabel(status: MovieStatus): string {
   return movieStatusMap[status];
 }
 
+const RELEASED_MOVIE_STATUSES = new Set(['RELEASED', 'THEATRICAL', 'OTT', 'COMPLETED']);
+
+/** Public-facing label for a catalogue movie status as stored by the API. */
+export function catalogueStatusLabel(status: string | null | undefined): 'Announced' | 'Upcoming' | 'Released' {
+  const key = String(status ?? '').toUpperCase();
+  if (key === 'ANNOUNCED') return 'Announced';
+  return RELEASED_MOVIE_STATUSES.has(key) ? 'Released' : 'Upcoming';
+}
+
+export const adminMovieStatuses = [
+  { value: 'ANNOUNCED', label: 'Announced' },
+  { value: 'READY', label: 'Upcoming' },
+  { value: 'RELEASED', label: 'Released' },
+  { value: 'COMPLETED', label: 'Completed' },
+] as const;
+
+export function adminMovieStatusLabel(status: string): string {
+  return adminMovieStatuses.find((s) => s.value === status)?.label ?? status.replaceAll('_', ' ');
+}
+
 export function getEventTypeLabel(eventType: EventType): string {
   return eventTypeMap[eventType];
 }

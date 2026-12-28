@@ -8,6 +8,7 @@ import { useMovie } from '../api/hooks.ts';
 import { useLanguageStore } from '../stores/languageStore.ts';
 import { movieSynopsis, movieTitle } from '../lib/localized.ts';
 import { container } from '../lib/layout.ts';
+import { catalogueStatusLabel } from '../lib/labels.ts';
 import { moviePosterUrls, RotatingPoster } from '../components/movies/RotatingPoster.tsx';
 import { AdminEditLink } from '../components/auth/AdminEditControls.tsx';
 
@@ -155,11 +156,7 @@ export default function MovieDetailPage() {
       setFullMovieOpen(true);
     }
   };
-  const statusLabel = ['RELEASED', 'THEATRICAL', 'OTT', 'COMPLETED'].includes(
-    String(movie.status).toUpperCase(),
-  )
-    ? 'Released'
-    : 'Upcoming';
+  const statusLabel = catalogueStatusLabel(movie.status);
   const releaseMeta = (() => {
     const raw = movie.verifiedReleaseDate || movie.releaseDate;
     if (raw) {

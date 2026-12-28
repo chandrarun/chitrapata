@@ -52,6 +52,7 @@ function statusLabel(event: CalEvent): string {
   const status = event.movie?.status?.toUpperCase();
   if (status && RELEASED.has(status)) return 'Released';
   if (event.eventType === 'RELEASE') {
+    if (status === 'ANNOUNCED') return 'Announced';
     const t = Date.parse(event.date);
     if (!Number.isNaN(t) && t > Date.now()) return 'Upcoming';
     if (status) return 'Upcoming';

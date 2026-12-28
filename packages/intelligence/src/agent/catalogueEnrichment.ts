@@ -967,7 +967,10 @@ export async function runCatalogueEnrichment(
           releaseDate: candidate.releaseDate ? new Date(candidate.releaseDate) : undefined,
           language: 'kn',
           industry: 'KANNADA_CINEMA',
-          status: 'ANNOUNCED',
+          status:
+            candidate.releaseDate && new Date(candidate.releaseDate).getTime() <= Date.now()
+              ? 'RELEASED'
+              : 'ANNOUNCED',
           verificationStatus: 'REPORTED',
           isDemo: false,
           publicationStatus: 'PENDING_REVIEW',

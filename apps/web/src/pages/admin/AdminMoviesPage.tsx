@@ -11,15 +11,17 @@ import { useLanguageStore } from '../../stores/languageStore.ts';
 import { movieTitle } from '../../lib/localized.ts';
 import { container } from '../../lib/layout.ts';
 import { apiGet, apiPost, ApiClientError } from '../../api/client.ts';
+import { adminMovieStatusLabel, adminMovieStatuses } from '../../lib/labels.ts';
 
 const STATUS_FILTERS = [
   { value: '', label: 'All' },
+  { value: 'ANNOUNCED', label: 'Announced' },
   { value: 'READY', label: 'Upcoming' },
   { value: 'RELEASED', label: 'Released' },
   { value: 'PENDING_REVIEW', label: 'Pending review' },
 ];
 
-const CREATE_STATUSES = ['READY', 'RELEASED', 'ANNOUNCED', 'COMPLETED'] as const;
+type CreateStatus = (typeof adminMovieStatuses)[number]['value'];
 
 const fieldClass =
   'mt-1.5 w-full rounded-xl border border-border bg-surface px-3 py-2.5 text-sm outline-none focus:border-accent';
@@ -117,7 +119,7 @@ export default function AdminMoviesPage() {
   const [newTitleKn, setNewTitleKn] = useState('');
   const [newYear, setNewYear] = useState(String(currentYear));
   const [newReleaseDate, setNewReleaseDate] = useState('');
-  const [newStatus, setNewStatus] = useState<(typeof CREATE_STATUSES)[number]>('READY');
+  const [newStatus, setNewStatus] = useState<CreateStatus>('READY');
   const [createMessage, setCreateMessage] = useState<string | null>(null);
 
   const runFullMovieAgent = useMutation({
@@ -332,12 +334,12 @@ export default function AdminMoviesPage() {
                 <span className={labelClass}>Status</span>
                 <select
                   value={newStatus}
-                  onChange={(e) => setNewStatus(e.target.value as (typeof CREATE_STATUSES)[number])}
+                  onChange={(e) => setNewStatus(e.target.value as CreateStatus)}
                   className={fieldClass}
                 >
-                  {CREATE_STATUSES.map((s) => (
-                    <option key={s} value={s}>
-                      {s.replaceAll('_', ' ')}
+                  {adminMovieStatuses.map((s) => (
+                    <option key={s.value} value={s.value}>
+                      {s.label}
                     </option>
                   ))}
                 </select>
@@ -363,8 +365,11 @@ export default function AdminMoviesPage() {
                     setNewReleaseDate(next);
                     if (next) {
                       setNewYear(next.slice(0, 4));
-                      if (newStatus === 'READY' || newStatus === 'ANNOUNCED') {
+                      const today = new Date().toLocaleDateString('en-CA');
+                      if (next <= today && (newStatus === 'READY' || newStatus === 'ANNOUNCED')) {
                         setNewStatus('RELEASED');
+                      } else if (next > today && newStatus === 'RELEASED') {
+                        setNewStatus('READY');
                       }
                     }
                   }}
@@ -472,7 +477,8 @@ export default function AdminMoviesPage() {
                   const next = new URLSearchParams(params);
                   if (f.value) next.set('status', f.value);
                   else next.delete('status');
-                  if (!next.get('year')) next.set('year', String(currentYear));
+                  if (f.value === 'ANNOUNCED') next.set('year', 'all');
+                  else if (!next.get('year')) next.set('year', String(currentYear));
                   setParams(next);
                 }}
                 className={`shrink-0 rounded-full border px-4 py-2 text-sm transition-colors ${
@@ -574,7 +580,7 @@ export default function AdminMoviesPage() {
                               </Link>
                             </h3>
                             <p className="mt-1 text-xs text-muted">
-                              {(movie.status || 'ANNOUNCED').replaceAll('_', ' ')}
+                              {adminMovieStatusLabel(movie.status || 'ANNOUNCED')}
                               {movie.year ? ` · ${movie.year}` : ''}
                               {movie.releaseDate
                                 ? ` · listed ${formatRelease(movie.releaseDate)}`
@@ -671,7 +677,7 @@ export default function AdminMoviesPage() {
                               {movieTitle(movie, language)}
                             </h3>
                             <p className="text-xs uppercase tracking-wider text-muted">
-                              {(movie.status || 'ANNOUNCED').replaceAll('_', ' ')}
+                              {adminMovieStatusLabel(movie.status || 'ANNOUNCED')}
                               {movie.year ? ` · ${movie.year}` : ''}
                             </p>
                           </Link>

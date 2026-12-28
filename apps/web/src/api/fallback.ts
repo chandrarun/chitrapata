@@ -130,6 +130,13 @@ export async function fetchMovies(params: Record<string, string | undefined>) {
         );
       }
     }
+    if (params.sort === 'releasing-soon') {
+      const now = Date.now();
+      items = items
+        .filter((m) => m.releaseDate && Date.parse(m.releaseDate) > now)
+        .sort((a, b) => Date.parse(a.releaseDate!) - Date.parse(b.releaseDate!));
+      return paginate(items, Number(params.page ?? 1), Number(params.pageSize ?? 20));
+    }
     items = [...items].sort((a, b) => {
       const yearDiff = (b.year ?? 0) - (a.year ?? 0);
       if (yearDiff !== 0) return yearDiff;

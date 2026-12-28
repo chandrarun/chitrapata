@@ -464,7 +464,9 @@ adminRouter.post('/movies', async (req, res, next) => {
         synopsisEn: body.synopsisEn?.trim() || null,
         year,
         releaseDate,
-        status: body.status ?? (releaseDate ? MovieStatus.RELEASED : MovieStatus.READY),
+        status:
+          body.status ??
+          (releaseDate && releaseDate.getTime() <= Date.now() ? MovieStatus.RELEASED : MovieStatus.READY),
         certification: body.certification?.trim() || null,
         runtimeMinutes: body.runtimeMinutes ?? null,
         language: 'kn',

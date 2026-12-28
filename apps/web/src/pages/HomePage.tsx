@@ -9,7 +9,7 @@ import { useMovies, useNewsFeed, usePeople } from '../api/hooks.ts';
 import { useFilmmakingVideos } from '../api/filmmakingHooks.ts';
 import { useLanguageStore } from '../stores/languageStore.ts';
 import { movieSynopsis, movieTitle } from '../lib/localized.ts';
-import { brand } from '../lib/labels.ts';
+import { brand, catalogueStatusLabel } from '../lib/labels.ts';
 import { container } from '../lib/layout.ts';
 import { homeCategoryNav } from '../lib/navigation.ts';
 import { timeAgo } from '../lib/time.ts';
@@ -31,9 +31,9 @@ type Movie = {
   synopsisKn?: string | null;
   certification?: string | null;
   runtimeMinutes?: number | null;
-  genres?: { nameEn?: string | null }[] | string[] | null;
   releaseDate?: string | null;
   verifiedReleaseDate?: string | null;
+  expectedRelease?: string | null;
 };
 
 type Person = {
@@ -55,15 +55,16 @@ type RssItem = {
   summary: string | null;
 };
 
-function genreLine(m: Movie): string {
-  const g = m.genres;
-  if (!g?.length) return 'Drama';
-  if (typeof g[0] === 'string') return (g as string[]).slice(0, 3).join(' · ');
-  return (g as { nameEn?: string | null }[])
-    .map((x) => x.nameEn)
-    .filter(Boolean)
-    .slice(0, 3)
-    .join(' · ');
+function releaseDateLabel(m: Movie): string | null {
+  const raw = m.verifiedReleaseDate || m.releaseDate || m.expectedRelease;
+  if (!raw) return null;
+  const d = new Date(raw);
+  if (Number.isNaN(d.getTime())) return null;
+  return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' });
+}
+
+function recentMeta(m: Movie): string {
+  return [catalogueStatusLabel(m.status), m.year].filter(Boolean).join(' · ');
 }
 
 function PosterCard({
@@ -96,16 +97,69 @@ function PosterCard({
   );
 }
 
+function MovieRow({
+  title,
+  href,
+  movies,
+  loading,
+  emptyText,
+  language,
+  meta,
+}: {
+  title: string;
+  href: string;
+  movies: Movie[];
+  loading: boolean;
+  emptyText: string;
+  language: 'kn' | 'en';
+  meta: (movie: Movie) => string | null;
+}) {
+  return (
+    <section>
+      <SectionHeader title={title} href={href} />
+      {loading ? (
+        <div className="flex gap-4 overflow-hidden">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <Skeleton key={i} className="h-56 w-36 shrink-0 rounded-lg" />
+          ))}
+        </div>
+      ) : movies.length === 0 ? (
+        <p className="text-sm text-muted">{emptyText}</p>
+      ) : (
+        <ul className="flex gap-4 overflow-x-auto pb-2 scrollbar-hide">
+          {movies.map((m) => (
+            <li key={m.id}>
+              <PosterCard movie={m} language={language} meta={meta(m) ?? undefined} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
 export default function HomePage() {
   const { t } = useTranslation();
   const { language } = useLanguageStore();
-  const catalogYear = String(new Date().getFullYear());
-  const catalog = useMovies({ year: catalogYear, pageSize: '12' });
+  const recent = useMovies({ sort: 'recent', pageSize: '12' });
+  const soon = useMovies({ sort: 'releasing-soon', pageSize: '12' });
   const people = usePeople({ pageSize: '10' });
   const feed = useNewsFeed(8);
   const filmmakingSample = useFilmmakingVideos({ limit: '4', sort: 'recommended' });
 
-  const heroPool = useMemo(() => ((catalog.data?.data ?? []) as Movie[]).slice(0, 12), [catalog.data?.data]);
+  const recentMovies = useMemo(() => (recent.data?.data ?? []) as Movie[], [recent.data?.data]);
+  const soonMovies = useMemo(() => (soon.data?.data ?? []) as Movie[], [soon.data?.data]);
+
+  const heroPool = useMemo(() => {
+    const seen = new Set<string>();
+    return [...recentMovies, ...soonMovies]
+      .filter((m) => {
+        if (seen.has(m.id) || moviePosterUrls(m).length === 0) return false;
+        seen.add(m.id);
+        return true;
+      })
+      .slice(0, 12);
+  }, [recentMovies, soonMovies]);
 
   const [heroIndex, setHeroIndex] = useState(0);
   useEffect(() => {
@@ -118,7 +172,6 @@ export default function HomePage() {
 
   const peopleItems = (people.data?.data ?? []) as Person[];
   const newsItems = (feed.data?.data ?? []) as RssItem[];
-  const filmRow = heroPool;
 
   const synopsis = hero ? movieSynopsis(hero, language) : null;
 
@@ -289,32 +342,25 @@ export default function HomePage() {
       </section>
 
       <div className={`${container} space-y-14 py-10 sm:py-14`}>
-        {/* Single film row — same catalog pool as hero, not a second theatrical strip */}
-        <section>
-          <SectionHeader
-            title={t('home.films', { defaultValue: `Films · ${catalogYear}` })}
-            href={`/movies?year=${catalogYear}`}
-          />
-          {catalog.isLoading ? (
-            <div className="flex gap-4 overflow-hidden">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <Skeleton key={i} className="h-56 w-36 shrink-0 rounded-lg" />
-              ))}
-            </div>
-          ) : (
-            <ul className="flex gap-4 overflow-x-auto pb-2 scrollbar-hide">
-              {filmRow.map((m) => (
-                <li key={m.id}>
-                  <PosterCard
-                    movie={m}
-                    language={language}
-                    meta={`${genreLine(m)}${m.certification ? ` · ${m.certification}` : ''}`}
-                  />
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+        <MovieRow
+          title={t('home.releasingSoon')}
+          href="/movies?status=UPCOMING"
+          movies={soonMovies}
+          loading={soon.isLoading}
+          emptyText={soon.isError ? t('common.error') : t('home.noReleasingSoon')}
+          language={language}
+          meta={releaseDateLabel}
+        />
+
+        <MovieRow
+          title={t('home.recentlyAdded')}
+          href="/movies"
+          movies={recentMovies}
+          loading={recent.isLoading}
+          emptyText={recent.isError ? t('common.error') : t('common.empty')}
+          language={language}
+          meta={recentMeta}
+        />
 
         {/* Latest News — full width */}
         <section>

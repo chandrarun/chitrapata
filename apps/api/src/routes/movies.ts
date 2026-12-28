@@ -10,6 +10,8 @@ export const moviesRouter = Router();
 /** Public catalogue: only PUBLIC movies (PENDING_REVIEW / REJECTED hidden). */
 const publicCatalogueWhere = { publicationStatus: 'PUBLIC' as const };
 
+const RELEASING_SOON_DAYS = 90;
+
 const movieCardSelect = {
   id: true,
   slug: true,
@@ -64,7 +66,8 @@ moviesRouter.get('/years', async (_req, res, next) => {
     // Full talkie-era span so the filter always lists every year
     const years: { year: number; count: number }[] = [];
     let total = 0;
-    for (let y = currentYear; y >= startYear; y--) {
+    const latestYear = Math.max(currentYear, ...countByYear.keys());
+    for (let y = latestYear; y >= startYear; y--) {
       const count = countByYear.get(y) ?? 0;
       total += count;
       years.push({ year: y, count });
@@ -388,26 +391,58 @@ moviesRouter.get('/', async (req, res, next) => {
       }
     }
 
+    const include = {
+      genres: { include: { genre: true } },
+      cast: { include: { person: true }, orderBy: { billing: 'asc' }, take: 4 },
+      posters: {
+        select: { id: true, url: true, isPrimary: true, sortOrder: true },
+        orderBy: [{ isPrimary: 'desc' }, { sortOrder: 'asc' }],
+      },
+    } satisfies Prisma.MovieInclude;
+
+    const sort = req.query.sort as string | undefined;
+    if (sort === 'releasing-soon') {
+      const today = istDayStart();
+      const horizon = new Date(today.getTime() + RELEASING_SOON_DAYS * 24 * 60 * 60 * 1000);
+      const window = { gte: today, lte: horizon };
+      const candidates = await prisma.movie.findMany({
+        where: {
+          AND: [
+            where,
+            {
+              status: {
+                notIn: [MovieStatus.RELEASED, MovieStatus.THEATRICAL, MovieStatus.OTT, MovieStatus.COMPLETED],
+              },
+              OR: [{ verifiedReleaseDate: window }, { releaseDate: window }, { expectedRelease: window }],
+            },
+          ],
+        },
+        include,
+      });
+      const upcoming = candidates
+        .map((movie) => ({
+          movie,
+          date: movie.verifiedReleaseDate ?? movie.releaseDate ?? movie.expectedRelease,
+        }))
+        .filter((c): c is typeof c & { date: Date } => c.date != null && c.date >= today && c.date <= horizon)
+        .sort((a, b) => a.date.getTime() - b.date.getTime() || a.movie.titleEn.localeCompare(b.movie.titleEn))
+        .map((c) => c.movie);
+      res.json(paginate(upcoming.slice(skip, skip + pageSize), upcoming.length, page, pageSize));
+      return;
+    }
+
+    const orderBy: Prisma.MovieOrderByWithRelationInput[] =
+      sort === 'recent'
+        ? [{ createdAt: 'desc' }, { id: 'desc' }]
+        : [
+            { year: { sort: 'desc', nulls: 'last' } },
+            { releaseDate: { sort: 'desc', nulls: 'last' } },
+            { titleEn: 'asc' },
+          ];
+
     const [total, data] = await Promise.all([
       prisma.movie.count({ where }),
-      prisma.movie.findMany({
-        where,
-        skip,
-        take: pageSize,
-        orderBy: [
-          { year: { sort: 'desc', nulls: 'last' } },
-          { releaseDate: { sort: 'desc', nulls: 'last' } },
-          { titleEn: 'asc' },
-        ],
-        include: {
-          genres: { include: { genre: true } },
-          cast: { include: { person: true }, orderBy: { billing: 'asc' }, take: 4 },
-          posters: {
-            select: { id: true, url: true, isPrimary: true, sortOrder: true },
-            orderBy: [{ isPrimary: 'desc' }, { sortOrder: 'asc' }],
-          },
-        },
-      }),
+      prisma.movie.findMany({ where, skip, take: pageSize, orderBy, include }),
     ]);
 
     res.json(paginate(data, total, page, pageSize));

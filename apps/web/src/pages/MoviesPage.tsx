@@ -9,11 +9,13 @@ import { fetchMovies, fetchMovieYears } from '../api/fallback.ts';
 import { useLanguageStore } from '../stores/languageStore.ts';
 import { movieTitle } from '../lib/localized.ts';
 import { container } from '../lib/layout.ts';
+import { catalogueStatusLabel } from '../lib/labels.ts';
 import { moviePosterUrls, RotatingPoster } from '../components/movies/RotatingPoster.tsx';
 import { AdminEditIcon } from '../components/auth/AdminEditControls.tsx';
 
 const STATUS_FILTERS = [
   { value: '', label: 'All' },
+  { value: 'ANNOUNCED', label: 'Announced' },
   { value: 'UPCOMING', label: 'Upcoming' },
   { value: 'RELEASED', label: 'Released' },
 ];
@@ -50,8 +52,6 @@ const MONTH_NAMES = [
 
 const PAGE_SIZE = 100;
 
-const RELEASED_STATUSES = new Set(['RELEASED', 'THEATRICAL', 'OTT', 'COMPLETED']);
-
 type ApiMovie = {
   id: string;
   slug: string;
@@ -69,10 +69,6 @@ type MoviesResponse = {
   data: ApiMovie[];
   pagination?: { page: number; pageSize: number; total: number; totalPages: number };
 };
-
-function catalogueStatusLabel(status: string): 'Upcoming' | 'Released' {
-  return RELEASED_STATUSES.has(status.toUpperCase()) ? 'Released' : 'Upcoming';
-}
 
 function catalogueDateLabel(movie: ApiMovie): string | null {
   const raw = movie.verifiedReleaseDate || movie.releaseDate;
