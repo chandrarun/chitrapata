@@ -36,7 +36,13 @@ function envInt(name: string, fallback: number): number {
   return Number.isFinite(n) && n >= 0 ? Math.floor(n) : fallback;
 }
 
-type Hit = { key: string; title: string; channelTitle?: string; via: 'tmdb' | 'youtube_search' };
+type Hit = {
+  key: string;
+  title: string;
+  channelTitle?: string;
+  via: 'tmdb' | 'youtube_search';
+  type: 'TRAILER' | 'TEASER';
+};
 
 /**
  * Finds YouTube trailers for films that have none. Uses the film's TMDB video list first (free,
@@ -66,7 +72,7 @@ export async function findMissingTrailers(
     publicationStatus: { not: 'REJECTED' as const },
     videos: {
       none: {
-        type: { in: ['TRAILER' as const, 'TEASER' as const] },
+        type: 'TRAILER' as const,
         reviewStatus: { in: ['APPROVED' as const, 'PENDING' as const] },
       },
     },
@@ -77,8 +83,9 @@ export async function findMissingTrailers(
     year: true,
     tmdbId: true,
     videos: {
-      where: { type: { in: ['TRAILER' as const, 'TEASER' as const] }, reviewStatus: 'REJECTED' as const },
-      select: { url: true },
+      // Rejected videos, plus teasers / announcements already on the film, are never re-added.
+      where: { type: { in: ['TRAILER' as const, 'TEASER' as const, 'TITLE_ANNOUNCEMENT' as const] } },
+      select: { url: true, type: true, reviewStatus: true },
     },
   };
 
@@ -109,6 +116,7 @@ export async function findMissingTrailers(
     const rejected = new Set(
       movie.videos.map((v) => youtubeIdFromUrl(v.url)).filter((k): k is string => Boolean(k)),
     );
+    const hasTeaser = movie.videos.some((v) => v.type === 'TEASER' && v.reviewStatus !== 'REJECTED');
     let hit: Hit | null = null;
     let tmdbDone = !movie.tmdbId;
     let youtubeDone = false;
@@ -116,10 +124,17 @@ export async function findMissingTrailers(
     if (movie.tmdbId) {
       try {
         const pick = pickYoutubeTrailer((await getMovieVideos(movie.tmdbId)).results ?? []);
-        if (pick && !rejected.has(pick.key)) {
+        const type = pick?.type === 'Teaser' ? ('TEASER' as const) : ('TRAILER' as const);
+        if (pick && !rejected.has(pick.key) && !(type === 'TEASER' && hasTeaser)) {
           const live = await checkYoutubeVideoAvailable(pick.key);
           if (live?.available) {
-            hit = { key: pick.key, title: live.title || pick.name, channelTitle: live.channelTitle, via: 'tmdb' };
+            hit = {
+              key: pick.key,
+              title: live.title || pick.name,
+              channelTitle: live.channelTitle,
+              via: 'tmdb',
+              type,
+            };
           }
           tmdbDone = live !== null;
         } else {
@@ -143,6 +158,7 @@ export async function findMissingTrailers(
               title: res.hit.title,
               channelTitle: res.hit.channelTitle,
               via: 'youtube_search',
+              type: 'TRAILER',
             };
           }
           youtubeDone = res.searched;
@@ -159,8 +175,8 @@ export async function findMissingTrailers(
       await prisma.video.create({
         data: {
           movieId: movie.id,
-          titleEn: hit.title || `${movie.titleEn} Trailer`,
-          type: 'TRAILER',
+          titleEn: hit.title || `${movie.titleEn} ${hit.type === 'TEASER' ? 'Teaser' : 'Trailer'}`,
+          type: hit.type,
           url: youtubeWatchUrl(hit.key),
           thumbnailUrl: youtubeThumbUrl(hit.key),
           channelTitle: hit.channelTitle ?? null,

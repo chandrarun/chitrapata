@@ -429,7 +429,7 @@ moviesRouter.get('/:slug', async (req, res, next) => {
         movieEvents: { orderBy: { occurredAt: 'asc' } },
         news: { orderBy: { publishedAt: 'desc' }, take: 8 },
         galleryImages: { orderBy: { sortOrder: 'asc' }, take: 24 },
-        videos: { where: { reviewStatus: VideoReviewStatus.APPROVED } },
+        videos: { where: { reviewStatus: VideoReviewStatus.APPROVED }, orderBy: { createdAt: 'desc' } },
         posters: {
           orderBy: [{ isPrimary: 'desc' }, { sortOrder: 'asc' }, { createdAt: 'asc' }],
         },

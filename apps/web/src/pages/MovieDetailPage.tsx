@@ -58,7 +58,11 @@ function youtubeIdFromUrl(url: string): string | null {
     const u = new URL(url);
     if (u.hostname.includes('youtu.be')) return u.pathname.slice(1).split('/')[0] || null;
     if (u.hostname.includes('youtube.com')) {
-      return u.searchParams.get('v') || u.pathname.split('/embed/')[1]?.split('/')[0] || null;
+      return (
+        u.searchParams.get('v') ||
+        u.pathname.match(/^\/(?:embed|shorts|live)\/([^/]+)/)?.[1] ||
+        null
+      );
     }
   } catch {
     /* ignore */
@@ -66,23 +70,34 @@ function youtubeIdFromUrl(url: string): string | null {
   return null;
 }
 
+/** Promo videos in display order; the first one available is the main play button. */
+const PROMO_VIDEOS = [
+  { type: 'TRAILER', label: 'movies.trailer', watch: 'movies.watchTrailer' },
+  { type: 'TEASER', label: 'movies.teaser', watch: 'movies.watchTeaser' },
+  {
+    type: 'TITLE_ANNOUNCEMENT',
+    label: 'movies.titleAnnouncement',
+    watch: 'movies.watchTitleAnnouncement',
+  },
+] as const;
+
 export default function MovieDetailPage() {
   const { slug } = useParams();
   const { t } = useTranslation();
   const { language } = useLanguageStore();
   const { data, isLoading, isError, refetch } = useMovie(slug);
   const movie = data?.data as MovieDetail | undefined;
-  const [trailerOpen, setTrailerOpen] = useState(false);
+  const [openPromo, setOpenPromo] = useState<string | null>(null);
   const [fullMovieOpen, setFullMovieOpen] = useState(false);
   const titleId = useId();
   const fullMovieTitleId = useId();
   const posterUrls = movie ? moviePosterUrls(movie) : [];
 
   useEffect(() => {
-    if (!trailerOpen && !fullMovieOpen) return;
+    if (!openPromo && !fullMovieOpen) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        setTrailerOpen(false);
+        setOpenPromo(null);
         setFullMovieOpen(false);
       }
     };
@@ -93,7 +108,7 @@ export default function MovieDetailPage() {
       document.removeEventListener('keydown', onKey);
       document.body.style.overflow = prev;
     };
-  }, [trailerOpen, fullMovieOpen]);
+  }, [openPromo, fullMovieOpen]);
 
   if (isLoading) {
     return (
@@ -111,10 +126,17 @@ export default function MovieDetailPage() {
 
   const title = movieTitle(movie, language);
   const synopsis = movieSynopsis(movie, language);
-  const trailer =
-    movie.videos?.find((v) => v.type === 'TRAILER' && youtubeIdFromUrl(v.url)) ??
-    movie.videos?.find((v) => v.type === 'TEASER' && youtubeIdFromUrl(v.url));
-  const trailerId = trailer ? youtubeIdFromUrl(trailer.url) : null;
+  const promos = PROMO_VIDEOS.flatMap((kind) => {
+    for (const video of movie.videos ?? []) {
+      if (video.type !== kind.type) continue;
+      if (video.reviewStatus && video.reviewStatus !== 'APPROVED') continue;
+      const youtubeId = youtubeIdFromUrl(video.url);
+      if (youtubeId) return [{ ...kind, video, youtubeId }];
+    }
+    return [];
+  });
+  const mainPromo = promos[0];
+  const activePromo = promos.find((p) => p.type === openPromo);
   const fullMovie =
     movie.videos?.find(
       (v) =>
@@ -123,15 +145,13 @@ export default function MovieDetailPage() {
         youtubeIdFromUrl(v.url),
     ) ?? null;
   const fullMovieId = fullMovie ? youtubeIdFromUrl(fullMovie.url) : null;
-  const openTrailer = () => {
-    if (trailerId) {
-      setFullMovieOpen(false);
-      setTrailerOpen(true);
-    }
+  const playPromo = (type: string) => {
+    setFullMovieOpen(false);
+    setOpenPromo(type);
   };
   const openFullMovie = () => {
     if (fullMovieId) {
-      setTrailerOpen(false);
+      setOpenPromo(null);
       setFullMovieOpen(true);
     }
   };
@@ -192,12 +212,12 @@ export default function MovieDetailPage() {
               ) : (
                 <div className="h-full w-full bg-surface-2" />
               )}
-              {trailerId ? (
+              {mainPromo ? (
                 <button
                   type="button"
-                  onClick={openTrailer}
+                  onClick={() => playPromo(mainPromo.type)}
                   className="absolute inset-0 z-20 flex items-center justify-center bg-black/25 transition hover:bg-black/35 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                  aria-label={t('movies.watchTrailer')}
+                  aria-label={t(mainPromo.watch)}
                 >
                   <span className="flex h-14 w-14 items-center justify-center rounded-full bg-accent text-[#14241c] shadow-lg ring-4 ring-white/30">
                     <svg viewBox="0 0 24 24" className="ml-0.5 h-7 w-7 fill-current" aria-hidden>
@@ -221,14 +241,21 @@ export default function MovieDetailPage() {
               </ul>
             ) : null}
             <div className="mt-3 space-y-2">
-              {trailerId ? (
-                <button
-                  type="button"
-                  onClick={openTrailer}
-                  className="w-full rounded-lg border border-accent/50 bg-accent/15 px-3 py-2 text-sm font-semibold text-text transition hover:bg-accent/25"
-                >
-                  {t('movies.watchTrailer')}
-                </button>
+              {promos.length > 0 ? (
+                promos.map((p, i) => (
+                  <button
+                    key={p.type}
+                    type="button"
+                    onClick={() => playPromo(p.type)}
+                    className={
+                      i === 0
+                        ? 'w-full rounded-lg border border-accent/50 bg-accent/15 px-3 py-2 text-sm font-semibold text-text transition hover:bg-accent/25'
+                        : 'w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm font-medium text-text transition hover:border-accent/50'
+                    }
+                  >
+                    {t(p.watch)}
+                  </button>
+                ))
               ) : (
                 <p className="text-center text-xs text-muted">{t('movies.noTrailer')}</p>
               )}
@@ -385,13 +412,13 @@ export default function MovieDetailPage() {
         ) : null}
       </div>
 
-      {trailerOpen && trailerId ? (
+      {activePromo ? (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-3 sm:p-6"
           role="dialog"
           aria-modal="true"
           aria-labelledby={titleId}
-          onClick={() => setTrailerOpen(false)}
+          onClick={() => setOpenPromo(null)}
         >
           <div
             className="relative w-full max-w-xl overflow-hidden rounded-xl bg-bg shadow-2xl ring-1 ring-border sm:max-w-2xl sm:rounded-2xl"
@@ -399,11 +426,11 @@ export default function MovieDetailPage() {
           >
             <div className="flex items-center justify-between gap-3 border-b border-border px-3 py-2.5 sm:px-4 sm:py-3">
               <h2 id={titleId} className="min-w-0 truncate text-sm font-semibold sm:text-base">
-                <span className="font-kannada">{t('movies.trailer')}</span>
+                <span className="font-kannada">{t(activePromo.label)}</span>
               </h2>
               <button
                 type="button"
-                onClick={() => setTrailerOpen(false)}
+                onClick={() => setOpenPromo(null)}
                 className="shrink-0 rounded-lg px-2.5 py-1 text-sm text-muted transition hover:bg-surface-2 hover:text-text"
               >
                 {t('movies.closeTrailer')}
@@ -411,26 +438,43 @@ export default function MovieDetailPage() {
             </div>
             <div className="aspect-video w-full bg-black">
               <iframe
-                title={trailer?.titleEn ?? t('movies.trailer')}
-                src={`https://www.youtube.com/embed/${trailerId}?autoplay=1&rel=0`}
+                title={activePromo.video.titleEn || t(activePromo.label)}
+                src={`https://www.youtube.com/embed/${activePromo.youtubeId}?autoplay=1&rel=0`}
                 className="h-full w-full"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 allowFullScreen
                 referrerPolicy="strict-origin-when-cross-origin"
               />
             </div>
-            {trailer?.url ? (
-              <p className="border-t border-border px-3 py-2.5 text-sm sm:px-4">
-                <a
-                  href={trailer.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-accent hover:underline"
-                >
-                  {t('movies.watchOnYoutube')}
-                </a>
-              </p>
-            ) : null}
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-3 py-2.5 text-sm sm:px-4">
+              <a
+                href={activePromo.video.url}
+                target="_blank"
+                rel="noreferrer"
+                className="text-accent hover:underline"
+              >
+                {t('movies.watchOnYoutube')}
+              </a>
+              {promos.length > 1 ? (
+                <div className="flex flex-wrap gap-1.5">
+                  {promos.map((p) => (
+                    <button
+                      key={p.type}
+                      type="button"
+                      aria-pressed={p.type === activePromo.type}
+                      onClick={() => setOpenPromo(p.type)}
+                      className={`rounded-full border px-2.5 py-1 text-xs transition ${
+                        p.type === activePromo.type
+                          ? 'border-accent bg-accent font-semibold text-[#14241c]'
+                          : 'border-border text-muted hover:border-accent/50'
+                      }`}
+                    >
+                      {t(p.label)}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+            </div>
           </div>
         </div>
       ) : null}

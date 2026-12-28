@@ -49,7 +49,11 @@ function youtubeIdFromUrl(url: string): string | null {
     const u = new URL(url);
     if (u.hostname.includes('youtu.be')) return u.pathname.slice(1).split('/')[0] || null;
     if (u.hostname.includes('youtube.com')) {
-      return u.searchParams.get('v') || u.pathname.split('/embed/')[1]?.split('/')[0] || null;
+      return (
+        u.searchParams.get('v') ||
+        u.pathname.match(/^\/(?:embed|shorts|live)\/([^/]+)/)?.[1] ||
+        null
+      );
     }
   } catch {
     /* ignore */
@@ -249,6 +253,8 @@ const movieUpdateBody = z.object({
     .transform((v) => (v === 0 ? null : v)),
   trailerUrl: z.union([z.string().url(), z.literal(''), z.null()]).optional(),
   trailerTitleEn: z.string().max(200).optional(),
+  teaserUrl: z.union([z.string().url(), z.literal(''), z.null()]).optional(),
+  titleAnnouncementUrl: z.union([z.string().url(), z.literal(''), z.null()]).optional(),
   fullMovieUrl: z.union([z.string().url(), z.literal(''), z.null()]).optional(),
   fullMovieTitleEn: z.string().max(200).optional(),
   cast: z
@@ -626,34 +632,48 @@ adminRouter.patch('/movies/:slug', async (req, res, next) => {
         await tx.movie.update({ where: { id: movie.id }, data });
       }
 
-      if (body.trailerUrl !== undefined) {
-        const url = (body.trailerUrl || '').trim();
-        const existingTrailer = await tx.video.findFirst({
-          where: {
-            movieId: movie.id,
-            type: VideoType.TRAILER,
-            reviewStatus: { not: VideoReviewStatus.REJECTED },
-          },
-          orderBy: { createdAt: 'asc' },
-        });
+      const promoVideos = [
+        { type: VideoType.TRAILER, label: 'Trailer', url: body.trailerUrl, title: body.trailerTitleEn },
+        { type: VideoType.TEASER, label: 'Teaser', url: body.teaserUrl, title: undefined },
+        {
+          type: VideoType.TITLE_ANNOUNCEMENT,
+          label: 'Title Announcement',
+          url: body.titleAnnouncementUrl,
+          title: undefined,
+        },
+      ];
+      for (const promo of promoVideos) {
+        if (promo.url === undefined) continue;
+        const url = (promo.url || '').trim();
+        const where = {
+          movieId: movie.id,
+          type: promo.type,
+          reviewStatus: { not: VideoReviewStatus.REJECTED },
+        };
         if (!url) {
-          if (existingTrailer) await tx.video.delete({ where: { id: existingTrailer.id } });
+          await tx.video.deleteMany({ where });
+          continue;
+        }
+        const ytId = youtubeIdFromUrl(url);
+        if (!ytId) throw new HttpError(400, `${promo.label} must be a valid YouTube link`);
+        // Same pick as the admin form: newest approved, otherwise newest pending.
+        const candidates = await tx.video.findMany({ where, orderBy: { createdAt: 'desc' } });
+        const existing =
+          candidates.find((v) => v.reviewStatus === VideoReviewStatus.APPROVED) ?? candidates[0];
+        const unchanged = existing && youtubeIdFromUrl(existing.url) === ytId;
+        const payload = {
+          titleEn:
+            promo.title?.trim() ||
+            (unchanged ? existing.titleEn : `${body.titleEn ?? movie.titleEn} ${promo.label}`),
+          url,
+          thumbnailUrl: youtubeThumbUrl(ytId),
+          type: promo.type,
+          reviewStatus: VideoReviewStatus.APPROVED,
+        };
+        if (existing) {
+          await tx.video.update({ where: { id: existing.id }, data: payload });
         } else {
-          const ytId = youtubeIdFromUrl(url);
-          if (!ytId) throw new HttpError(400, 'trailerUrl must be a valid YouTube link');
-          const titleEn = body.trailerTitleEn?.trim() || `${movie.titleEn} Trailer`;
-          const payload = {
-            titleEn,
-            url,
-            thumbnailUrl: youtubeThumbUrl(ytId),
-            type: VideoType.TRAILER,
-            reviewStatus: VideoReviewStatus.APPROVED,
-          };
-          if (existingTrailer) {
-            await tx.video.update({ where: { id: existingTrailer.id }, data: payload });
-          } else {
-            await tx.video.create({ data: { ...payload, movieId: movie.id } });
-          }
+          await tx.video.create({ data: { ...payload, movieId: movie.id } });
         }
       }
 
@@ -982,7 +1002,13 @@ adminRouter.post('/trailers', async (req, res, next) => {
     const type = body.type ?? VideoType.TRAILER;
     const titleEn =
       body.titleEn?.trim() ||
-      `${movie.titleEn}${type === VideoType.TEASER ? ' Teaser' : ' Trailer'}`;
+      `${movie.titleEn}${
+        type === VideoType.TEASER
+          ? ' Teaser'
+          : type === VideoType.TITLE_ANNOUNCEMENT
+            ? ' Title Announcement'
+            : ' Trailer'
+      }`;
 
     const video = await prisma.video.create({
       data: {
@@ -1058,7 +1084,7 @@ adminRouter.post('/movies/:slug/full-movie/:videoId/reject', async (req, res, ne
   }
 });
 
-const TRAILER_TYPES = [VideoType.TRAILER, VideoType.TEASER];
+const TRAILER_TYPES = [VideoType.TRAILER, VideoType.TEASER, VideoType.TITLE_ANNOUNCEMENT];
 
 adminRouter.get('/trailers/pending', async (_req, res, next) => {
   try {

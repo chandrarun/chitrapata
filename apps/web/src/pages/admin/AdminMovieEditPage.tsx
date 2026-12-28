@@ -109,12 +109,29 @@ function youtubeIdFromUrl(url: string): string | null {
     const u = new URL(url);
     if (u.hostname.includes('youtu.be')) return u.pathname.slice(1).split('/')[0] || null;
     if (u.hostname.includes('youtube.com')) {
-      return u.searchParams.get('v') || u.pathname.split('/embed/')[1]?.split('/')[0] || null;
+      return (
+        u.searchParams.get('v') ||
+        u.pathname.match(/^\/(?:embed|shorts|live)\/([^/]+)/)?.[1] ||
+        null
+      );
     }
   } catch {
     /* ignore */
   }
   return null;
+}
+
+const PROMO_VIDEOS = [
+  { type: 'TITLE_ANNOUNCEMENT', field: 'titleAnnouncementUrl', label: 'Title announcement' },
+  { type: 'TEASER', field: 'teaserUrl', label: 'Teaser' },
+  { type: 'TRAILER', field: 'trailerUrl', label: 'Trailer' },
+] as const;
+
+type PromoType = (typeof PROMO_VIDEOS)[number]['type'];
+
+function promoVideoFor(videos: AdminMovie['videos'], type: PromoType) {
+  const usable = videos.filter((v) => v.type === type && v.reviewStatus !== 'REJECTED');
+  return usable.find((v) => v.reviewStatus !== 'PENDING') ?? usable[0];
 }
 
 export default function AdminMovieEditPage() {
@@ -140,7 +157,11 @@ export default function AdminMovieEditPage() {
   const [releaseDate, setReleaseDate] = useState('');
   const [certification, setCertification] = useState('');
   const [runtimeMinutes, setRuntimeMinutes] = useState('');
-  const [trailerUrl, setTrailerUrl] = useState('');
+  const [promoUrls, setPromoUrls] = useState<Record<PromoType, string>>({
+    TITLE_ANNOUNCEMENT: '',
+    TEASER: '',
+    TRAILER: '',
+  });
   const [fullMovieUrl, setFullMovieUrl] = useState('');
   const [cast, setCast] = useState<CastRow[]>([]);
   const [crew, setCrew] = useState<CrewRow[]>([]);
@@ -159,13 +180,11 @@ export default function AdminMovieEditPage() {
     setReleaseDate(toDateInputValue(movie.releaseDate));
     setCertification(movie.certification ?? '');
     setRuntimeMinutes(movie.runtimeMinutes != null ? String(movie.runtimeMinutes) : '');
-    const usable = movie.videos.filter((v) => v.reviewStatus !== 'REJECTED');
-    const trailer =
-      usable.find((v) => v.type === 'TRAILER' && v.reviewStatus !== 'PENDING') ??
-      usable.find((v) => v.type === 'TEASER' && v.reviewStatus !== 'PENDING') ??
-      usable.find((v) => v.type === 'TRAILER') ??
-      usable.find((v) => v.type === 'TEASER');
-    setTrailerUrl(trailer?.url ?? '');
+    setPromoUrls({
+      TITLE_ANNOUNCEMENT: promoVideoFor(movie.videos, 'TITLE_ANNOUNCEMENT')?.url ?? '',
+      TEASER: promoVideoFor(movie.videos, 'TEASER')?.url ?? '',
+      TRAILER: promoVideoFor(movie.videos, 'TRAILER')?.url ?? '',
+    });
     const approvedFull =
       movie.videos.find((v) => v.type === 'FULL_MOVIE' && v.reviewStatus === 'APPROVED') ??
       movie.videos.find((v) => v.type === 'FULL_MOVIE' && !v.reviewStatus);
@@ -191,7 +210,6 @@ export default function AdminMovieEditPage() {
     );
   }, [movie]);
 
-  const trailerId = useMemo(() => (trailerUrl ? youtubeIdFromUrl(trailerUrl) : null), [trailerUrl]);
   const fullMovieId = useMemo(
     () => (fullMovieUrl ? youtubeIdFromUrl(fullMovieUrl) : null),
     [fullMovieUrl],
@@ -218,7 +236,9 @@ export default function AdminMovieEditPage() {
           const n = Number(runtimeMinutes);
           return runtimeMinutes.trim() && Number.isFinite(n) && n >= 1 ? n : null;
         })(),
-        trailerUrl: trailerUrl.trim() || null,
+        ...Object.fromEntries(
+          PROMO_VIDEOS.map((p) => [p.field, promoUrls[p.type].trim() || null]),
+        ),
         fullMovieUrl: fullMovieUrl.trim() || null,
         cast: cast
           .filter((c) => c.personName.trim() || c.personId)
@@ -354,7 +374,7 @@ export default function AdminMovieEditPage() {
         <div className="mt-1 flex flex-wrap items-end justify-between gap-3">
           <div>
             <h1 className="font-display text-3xl font-semibold">{movie.titleEn}</h1>
-            <p className="mt-1 text-sm text-muted">Update overview, poster, trailer, cast and crew departments.</p>
+            <p className="mt-1 text-sm text-muted">Update overview, poster, videos, cast and crew departments.</p>
           </div>
           <div className="flex flex-wrap gap-3 text-sm">
             <Link to="/admin" className="text-accent hover:underline">
@@ -521,27 +541,57 @@ export default function AdminMovieEditPage() {
             </section>
 
             <section className="space-y-4 border-b border-border/60 pb-10">
-              <h2 className="font-display text-xl font-semibold">Trailer</h2>
-              <label>
-                <span className={labelClass}>YouTube URL</span>
-                <input
-                  value={trailerUrl}
-                  onChange={(e) => setTrailerUrl(e.target.value)}
-                  placeholder="https://www.youtube.com/watch?v=…"
-                  className={fieldClass}
-                />
-              </label>
-              {trailerId ? (
-                <div className="aspect-video overflow-hidden rounded-xl bg-black ring-1 ring-border/50">
-                  <iframe
-                    title="Trailer preview"
-                    src={`https://www.youtube.com/embed/${trailerId}`}
-                    className="h-full w-full border-0"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                  />
-                </div>
-              ) : null}
+              <h2 className="font-display text-xl font-semibold">Videos</h2>
+              <p className="text-sm text-muted">
+                Add YouTube links for the videos this film has. Visitors see every one you add, with the
+                trailer first. Leave a field blank and save to remove that video.
+              </p>
+              <div className="space-y-5">
+                {PROMO_VIDEOS.map((p) => {
+                  const url = promoUrls[p.type];
+                  const videoId = url.trim() ? youtubeIdFromUrl(url.trim()) : null;
+                  const saved = movie ? promoVideoFor(movie.videos, p.type) : undefined;
+                  const pending = saved?.reviewStatus === 'PENDING' && saved.url === url;
+                  return (
+                    <div key={p.type} className="grid gap-3 sm:grid-cols-[1fr_14rem] sm:items-start">
+                      <div className="space-y-2">
+                        <label className="block">
+                          <span className={labelClass}>{p.label} URL</span>
+                          <input
+                            inputMode="url"
+                            value={url}
+                            onChange={(e) =>
+                              setPromoUrls((prev) => ({ ...prev, [p.type]: e.target.value }))
+                            }
+                            placeholder="https://www.youtube.com/watch?v=…"
+                            className={fieldClass}
+                          />
+                        </label>
+                        {pending ? (
+                          <p className="text-xs text-amber-300">
+                            Waiting for approval. Saving this page will publish it.
+                          </p>
+                        ) : null}
+                        {url.trim() && !videoId ? (
+                          <p className="text-xs text-red-400">Enter a valid YouTube link.</p>
+                        ) : null}
+                      </div>
+                      {videoId ? (
+                        <div className="aspect-video overflow-hidden rounded-xl bg-black ring-1 ring-border/50">
+                          <iframe
+                            title={`${p.label} preview`}
+                            src={`https://www.youtube.com/embed/${videoId}`}
+                            className="h-full w-full border-0"
+                            loading="lazy"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            allowFullScreen
+                          />
+                        </div>
+                      ) : null}
+                    </div>
+                  );
+                })}
+              </div>
             </section>
 
             <section className="space-y-4 border-b border-border/60 pb-10">

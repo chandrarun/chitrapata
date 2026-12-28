@@ -325,6 +325,7 @@ enum VideoType {
   INTERVIEW
   OTHER
   FULL_MOVIE
+  TITLE_ANNOUNCEMENT
 }
 
 enum VideoReviewStatus {
