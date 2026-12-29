@@ -15,7 +15,23 @@ export type Theatre = {
   operator: string | null;
   website: string | null;
   status: 'ACTIVE' | 'INACTIVE' | 'UNKNOWN';
+  theatreType: TheatreType;
+  screenCount: number | null;
 };
+
+export type TheatreType = 'MULTIPLEX' | 'SINGLE_SCREEN' | 'UNKNOWN';
+
+export const THEATRE_TYPE_LABELS: Record<TheatreType, string> = {
+  MULTIPLEX: 'Multiplex',
+  SINGLE_SCREEN: 'Single screen',
+  UNKNOWN: 'Unknown',
+};
+
+function typeLabel(t: Theatre): string | null {
+  if (t.theatreType === 'UNKNOWN') return null;
+  const label = THEATRE_TYPE_LABELS[t.theatreType];
+  return t.theatreType === 'MULTIPLEX' && t.screenCount ? `${label} · ${t.screenCount} screens` : label;
+}
 
 export function theatreMapUrl(t: Theatre): string {
   const query =
@@ -37,6 +53,7 @@ export function TheatreList({
 }) {
   const [query, setQuery] = useState('');
   const [city, setCity] = useState('');
+  const [type, setType] = useState<TheatreType | ''>('');
 
   const cities = useMemo(() => {
     const counts = new Map<string, number>();
@@ -49,6 +66,7 @@ export function TheatreList({
     const byCity = new Map<string, Theatre[]>();
     for (const t of theatres) {
       if (city && t.city !== city) continue;
+      if (type && t.theatreType !== type) continue;
       if (q && ![t.name, t.city, t.district, t.address, t.operator].some((v) => v?.toLowerCase().includes(q))) {
         continue;
       }
@@ -57,7 +75,7 @@ export function TheatreList({
       byCity.set(t.city, list);
     }
     return [...byCity.entries()].sort(([a], [b]) => a.localeCompare(b));
-  }, [theatres, query, city]);
+  }, [theatres, query, city, type]);
 
   const shown = groups.reduce((sum, [, list]) => sum + list.length, 0);
 
@@ -80,13 +98,27 @@ export function TheatreList({
             </option>
           ))}
         </select>
+        <select
+          value={type}
+          onChange={(e) => setType(e.target.value as TheatreType | '')}
+          aria-label="Theatre type"
+          className={filterClass}
+        >
+          <option value="">All types</option>
+          {(Object.keys(THEATRE_TYPE_LABELS) as TheatreType[]).map((k) => (
+            <option key={k} value={k}>
+              {k === 'UNKNOWN' ? 'Type unknown' : THEATRE_TYPE_LABELS[k]} (
+              {theatres.filter((t) => t.theatreType === k).length})
+            </option>
+          ))}
+        </select>
         <span className="text-sm text-muted tabular-nums">
           {shown} {shown === 1 ? 'theatre' : 'theatres'}
         </span>
       </div>
 
       {groups.length === 0 ? (
-        <EmptyState className="mt-8" title="No theatres found" description="Try another search or city." />
+        <EmptyState className="mt-8" title="No theatres found" description="Try another search, city or type." />
       ) : (
         <div className="mt-8 space-y-10">
           {groups.map(([name, list]) => (
@@ -110,6 +142,11 @@ export function TheatreList({
                         .filter(Boolean)
                         .join(' · ') || `${t.city}, ${t.state}`}
                     </p>
+                    {typeLabel(t) ? (
+                      <p className="mt-2">
+                        <span className="rounded bg-accent/10 px-2 py-0.5 text-xs text-accent">{typeLabel(t)}</span>
+                      </p>
+                    ) : null}
                     {t.operator ? <p className="mt-1 text-xs text-muted">Operated by {t.operator}</p> : null}
                     <div className="mt-auto flex flex-wrap items-center gap-4 pt-3 text-sm">
                       <a

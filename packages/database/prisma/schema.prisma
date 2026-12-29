@@ -311,6 +311,12 @@ enum TheatreVenueStatus {
   UNKNOWN
 }
 
+enum TheatreType {
+  MULTIPLEX
+  SINGLE_SCREEN
+  UNKNOWN
+}
+
 enum AgentRunStatus {
   RUNNING
   COMPLETED
@@ -1050,6 +1056,8 @@ model Theatre {
   operator  String?
   website   String?
   status    TheatreVenueStatus @default(ACTIVE)
+  theatreType TheatreType      @default(UNKNOWN)
+  screenCount Int?
   createdAt DateTime           @default(now())
   updatedAt DateTime           @updatedAt
 

@@ -5,7 +5,12 @@ import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { Seo } from '../../components/common/Seo.tsx';
 import { Skeleton } from '../../components/common/Skeleton.tsx';
 import { EmptyState } from '../../components/common/EmptyState.tsx';
-import { TheatreList, type Theatre } from '../../components/theatres/TheatreList.tsx';
+import {
+  THEATRE_TYPE_LABELS,
+  TheatreList,
+  type Theatre,
+  type TheatreType,
+} from '../../components/theatres/TheatreList.tsx';
 import { apiDelete, apiGet, apiPatch, apiPost } from '../../api/client.ts';
 import { container } from '../../lib/layout.ts';
 import { useSitePages } from '../../lib/sitePages.ts';
@@ -24,6 +29,8 @@ type FormState = {
   operator: string;
   website: string;
   status: Theatre['status'];
+  theatreType: TheatreType;
+  screenCount: string;
 };
 
 const EMPTY_FORM: FormState = {
@@ -36,6 +43,8 @@ const EMPTY_FORM: FormState = {
   operator: '',
   website: '',
   status: 'ACTIVE',
+  theatreType: 'UNKNOWN',
+  screenCount: '',
 };
 
 function toForm(t: Theatre): FormState {
@@ -49,6 +58,8 @@ function toForm(t: Theatre): FormState {
     operator: t.operator ?? '',
     website: t.website ?? '',
     status: t.status,
+    theatreType: t.theatreType,
+    screenCount: t.screenCount != null ? String(t.screenCount) : '',
   };
 }
 
@@ -90,6 +101,7 @@ export default function AdminTheatresPage() {
         ...f,
         latitude: f.latitude.trim() ? Number(f.latitude) : null,
         longitude: f.longitude.trim() ? Number(f.longitude) : null,
+        screenCount: f.screenCount.trim() ? Number(f.screenCount) : null,
       };
       return editingId
         ? apiPatch<{ data: Theatre }>(`/admin/theatres/${editingId}`, body)
@@ -134,6 +146,10 @@ export default function AdminTheatresPage() {
     setError(null);
     if (!form.name.trim() || !form.city.trim()) {
       setError('Enter the theatre name and city.');
+      return;
+    }
+    if (form.theatreType === 'MULTIPLEX' && form.screenCount.trim() === '1') {
+      setError('A multiplex has more than one screen.');
       return;
     }
     if (Boolean(form.latitude.trim()) !== Boolean(form.longitude.trim())) {
@@ -250,6 +266,49 @@ export default function AdminTheatresPage() {
                   onChange={(e) => set('website', e.target.value)}
                   className={fieldClass}
                   placeholder="https://"
+                />
+              </label>
+              <label>
+                <span className={labelClass}>Theatre type</span>
+                <select
+                  value={form.theatreType}
+                  onChange={(e) => {
+                    const theatreType = e.target.value as TheatreType;
+                    setForm((f) =>
+                      f
+                        ? {
+                            ...f,
+                            theatreType,
+                            screenCount:
+                              theatreType === 'SINGLE_SCREEN'
+                                ? '1'
+                                : theatreType === 'UNKNOWN' || f.screenCount === '1'
+                                  ? ''
+                                  : f.screenCount,
+                          }
+                        : f,
+                    );
+                  }}
+                  className={fieldClass}
+                >
+                  {(Object.keys(THEATRE_TYPE_LABELS) as TheatreType[]).map((k) => (
+                    <option key={k} value={k}>
+                      {THEATRE_TYPE_LABELS[k]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                <span className={labelClass}>Number of screens (optional)</span>
+                <input
+                  type="number"
+                  min={1}
+                  max={50}
+                  step={1}
+                  disabled={form.theatreType === 'SINGLE_SCREEN'}
+                  value={form.screenCount}
+                  onChange={(e) => set('screenCount', e.target.value)}
+                  className={`${fieldClass} disabled:opacity-60`}
                 />
               </label>
               <label>

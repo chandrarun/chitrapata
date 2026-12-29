@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { TheatreVenueStatus } from '@prisma/client';
+import { TheatreType, TheatreVenueStatus } from '@prisma/client';
 import { prisma } from '../prisma.js';
 import { HttpError } from '../middleware/errorHandler.js';
 
@@ -27,10 +27,19 @@ const theatreBody = z
       message: 'Website must start with http:// or https://',
     }),
     status: z.nativeEnum(TheatreVenueStatus).default(TheatreVenueStatus.ACTIVE),
+    theatreType: z.nativeEnum(TheatreType).default(TheatreType.UNKNOWN),
+    screenCount: z.number().int().min(1).max(50).nullish().transform((v) => v ?? null),
   })
   .refine((b) => (b.latitude == null) === (b.longitude == null), {
     message: 'Enter both latitude and longitude',
     path: ['latitude'],
+  })
+  .transform((b) => {
+    if (b.theatreType === TheatreType.SINGLE_SCREEN) return { ...b, screenCount: 1 };
+    if (b.theatreType === TheatreType.UNKNOWN && b.screenCount != null) {
+      return { ...b, theatreType: b.screenCount > 1 ? TheatreType.MULTIPLEX : TheatreType.SINGLE_SCREEN };
+    }
+    return b;
   });
 
 function slugify(value: string): string {
