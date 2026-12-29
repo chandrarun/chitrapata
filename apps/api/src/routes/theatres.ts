@@ -37,7 +37,7 @@ theatresRouter.get('/', async (req, res, next) => {
       },
       include: { cityRef: true },
       orderBy: [{ city: 'asc' }, { name: 'asc' }],
-      take: 200,
+      take: 1000,
     });
     res.json({ data: theatres });
   } catch (e) {

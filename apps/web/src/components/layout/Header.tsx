@@ -6,6 +6,7 @@ import { cn } from '../../lib/cn.ts';
 import { brand } from '../../lib/labels.ts';
 import { primaryNav } from '../../lib/navigation.ts';
 import { useAuthStore } from '../../stores/authStore.ts';
+import { useSitePages } from '../../lib/sitePages.ts';
 import { NotificationBell } from '../notifications/NotificationBell.tsx';
 
 export interface HeaderProps {
@@ -19,6 +20,7 @@ export function Header({ onOpenSearch }: HeaderProps) {
   const setLoginOpen = useAuthStore((s) => s.setLoginOpen);
   const clearSession = useAuthStore((s) => s.clearSession);
   const hydrate = useAuthStore((s) => s.hydrate);
+  const { pages, isPathEnabled } = useSitePages();
 
   useEffect(() => {
     hydrate();
@@ -51,7 +53,7 @@ export function Header({ onOpenSearch }: HeaderProps) {
 
         <nav aria-label="Main" className="hidden flex-1 lg:block">
           <ul className="flex items-center justify-center gap-0.5">
-            {primaryNav.map((item) => (
+            {primaryNav.filter((item) => isPathEnabled(item.to)).map((item) => (
               <li key={`${item.to}-${item.label}`}>
                 <NavLink
                   to={item.to}
@@ -71,15 +73,17 @@ export function Header({ onOpenSearch }: HeaderProps) {
         </nav>
 
         <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
-          <button
-            type="button"
-            onClick={onOpenSearch}
-            aria-label={t('nav.search')}
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-surface-2 text-muted transition-colors hover:border-accent/50 hover:text-text sm:w-40 sm:justify-start sm:gap-2 sm:px-3 lg:w-52"
-          >
-            <Search size={16} aria-hidden="true" />
-            <span className="hidden truncate text-sm sm:inline">{t('nav.search')}</span>
-          </button>
+          {pages.search ? (
+            <button
+              type="button"
+              onClick={onOpenSearch}
+              aria-label={t('nav.search')}
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-surface-2 text-muted transition-colors hover:border-accent/50 hover:text-text sm:w-40 sm:justify-start sm:gap-2 sm:px-3 lg:w-52"
+            >
+              <Search size={16} aria-hidden="true" />
+              <span className="hidden truncate text-sm sm:inline">{t('nav.search')}</span>
+            </button>
+          ) : null}
 
           <NotificationBell />
 

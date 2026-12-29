@@ -296,6 +296,12 @@ export default function AdminMoviesPage() {
             <Link to="/admin/social" className="text-muted hover:text-accent">
               Social
             </Link>
+            <Link to="/admin/theatres" className="text-muted hover:text-accent">
+              Theatres
+            </Link>
+            <Link to="/admin/settings" className="text-muted hover:text-accent">
+              Configuration
+            </Link>
           </div>
         </div>
 

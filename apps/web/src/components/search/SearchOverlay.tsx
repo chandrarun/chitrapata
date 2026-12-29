@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, Loader, Search, X } from 'lucide-react';
 import { useDeferredSearch } from '../../hooks/useDeferredSearch.ts';
 import { Skeleton } from '../common/Skeleton.tsx';
+import { useSitePages } from '../../lib/sitePages.ts';
 
 export interface SearchOverlayProps {
   open: boolean;
@@ -21,6 +22,7 @@ export function SearchOverlay({ open, onClose }: SearchOverlayProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
   const { results, searching, total } = useDeferredSearch(query);
+  const { isPathEnabled } = useSitePages();
 
   useEffect(() => {
     if (!open) {
@@ -113,7 +115,7 @@ export function SearchOverlay({ open, onClose }: SearchOverlayProps) {
                 Quick links
               </p>
               <ul className="flex flex-wrap gap-2">
-                {quickLinks.map((link) => (
+                {quickLinks.filter((link) => isPathEnabled(link.to)).map((link) => (
                   <li key={link.to}>
                     <Link
                       to={link.to}

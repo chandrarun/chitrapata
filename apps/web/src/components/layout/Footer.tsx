@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Mail } from 'lucide-react';
 import { brand } from '../../lib/labels.ts';
 import { footerSections } from '../../lib/navigation.ts';
+import { useSitePages } from '../../lib/sitePages.ts';
 
 function InstagramIcon() {
   return (
@@ -41,6 +42,10 @@ const socialLinks = [
 export function Footer() {
   const [email, setEmail] = useState('');
   const [done, setDone] = useState(false);
+  const { isPathEnabled } = useSitePages();
+  const sections = footerSections
+    .map((section) => ({ ...section, links: section.links.filter((link) => isPathEnabled(link.to)) }))
+    .filter((section) => section.links.length > 0);
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -76,7 +81,7 @@ export function Footer() {
           </div>
 
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 sm:gap-6">
-            {footerSections.map((section) => (
+            {sections.map((section) => (
               <nav key={section.title} aria-label={section.title}>
                 <h2 className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-accent">
                   {section.title}

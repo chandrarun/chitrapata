@@ -12,6 +12,7 @@ import { movieSynopsis, movieTitle } from '../lib/localized.ts';
 import { brand, catalogueStatusLabel } from '../lib/labels.ts';
 import { container } from '../lib/layout.ts';
 import { homeCategoryNav } from '../lib/navigation.ts';
+import { useSitePages } from '../lib/sitePages.ts';
 import { timeAgo } from '../lib/time.ts';
 import { cn } from '../lib/cn.ts';
 import { moviePosterUrls, RotatingPoster } from '../components/movies/RotatingPoster.tsx';
@@ -141,6 +142,8 @@ function MovieRow({
 export default function HomePage() {
   const { t } = useTranslation();
   const { language } = useLanguageStore();
+  const { pages, isPathEnabled } = useSitePages();
+  const categories = homeCategoryNav.filter((item) => isPathEnabled(item.to));
   const recent = useMovies({ sort: 'recent', pageSize: '12' });
   const soon = useMovies({ sort: 'releasing-soon', pageSize: '12' });
   const people = usePeople({ pageSize: '10' });
@@ -151,6 +154,7 @@ export default function HomePage() {
   const soonMovies = useMemo(() => (soon.data?.data ?? []) as Movie[], [soon.data?.data]);
 
   const heroPool = useMemo(() => {
+    if (!pages.movies) return [];
     const seen = new Set<string>();
     return [...recentMovies, ...soonMovies]
       .filter((m) => {
@@ -159,7 +163,7 @@ export default function HomePage() {
         return true;
       })
       .slice(0, 12);
-  }, [recentMovies, soonMovies]);
+  }, [pages.movies, recentMovies, soonMovies]);
 
   const [heroIndex, setHeroIndex] = useState(0);
   useEffect(() => {
@@ -254,11 +258,11 @@ export default function HomePage() {
                       View Details
                     </Link>
                   </>
-                ) : (
+                ) : pages.movies ? (
                   <Link to="/movies" className="btn-gold text-base font-bold">
                     Browse Movies
                   </Link>
-                )}
+                ) : null}
               </div>
             </div>
           </div>
@@ -320,9 +324,10 @@ export default function HomePage() {
       </section>
 
       {/* Category strip */}
+      {categories.length > 0 ? (
       <section className="border-y border-border bg-surface">
         <ul className={`${container} flex gap-1 overflow-x-auto py-3 scrollbar-hide sm:justify-between sm:gap-2`}>
-          {homeCategoryNav.map((item) => {
+          {categories.map((item) => {
             const Icon = item.icon;
             return (
               <li key={item.label} className="shrink-0">
@@ -340,8 +345,11 @@ export default function HomePage() {
           })}
         </ul>
       </section>
+      ) : null}
 
       <div className={`${container} space-y-14 py-10 sm:py-14`}>
+        {pages.movies ? (
+        <>
         <MovieRow
           title={t('home.releasingSoon')}
           href="/movies?status=UPCOMING"
@@ -361,8 +369,11 @@ export default function HomePage() {
           language={language}
           meta={recentMeta}
         />
+        </>
+        ) : null}
 
         {/* Latest News — full width */}
+        {pages.news ? (
         <section>
           <SectionHeader title={t('home.latestNews', { defaultValue: 'Latest News' })} href="/news" />
           {feed.isLoading ? (
@@ -419,8 +430,10 @@ export default function HomePage() {
             </ul>
           )}
         </section>
+        ) : null}
 
         {/* Learn Filmmaking */}
+        {pages.filmmaking ? (
         <section>
           <SectionHeader
             title="Learn Filmmaking"
@@ -476,8 +489,10 @@ export default function HomePage() {
             </ul>
           )}
         </section>
+        ) : null}
 
         {/* People */}
+        {pages.people ? (
         <section>
           <SectionHeader title={t('home.people', { defaultValue: 'Gallery' })} href="/people" />
           <ul className="flex gap-5 overflow-x-auto pb-2 scrollbar-hide">
@@ -498,8 +513,10 @@ export default function HomePage() {
             ))}
           </ul>
         </section>
+        ) : null}
 
         {/* Timeline */}
+        {pages.movies ? (
         <section className="rounded-xl border border-border bg-surface p-5 sm:p-6">
           <h2 className="text-xl font-bold tracking-tight">Kannada Cinema Timeline</h2>
           <p className="mt-2 text-sm text-muted">From 1934 talkies to today’s Sandalwood — browse the full film collection by era.</p>
@@ -517,10 +534,13 @@ export default function HomePage() {
               );
             })}
           </div>
-          <Link to="/calendar" className="mt-4 inline-block text-sm text-accent hover:underline">
-            Explore Timeline →
-          </Link>
+          {pages.calendar ? (
+            <Link to="/calendar" className="mt-4 inline-block text-sm text-accent hover:underline">
+              Explore Timeline →
+            </Link>
+          ) : null}
         </section>
+        ) : null}
       </div>
     </>
   );

@@ -7,6 +7,7 @@ import { EmptyState } from '../components/common/EmptyState.tsx';
 import { useSearch } from '../api/hooks.ts';
 import { useLanguageStore } from '../stores/languageStore.ts';
 import { container } from '../lib/layout.ts';
+import { useSitePages } from '../lib/sitePages.ts';
 
 export default function SearchPage() {
   const { t } = useTranslation();
@@ -27,6 +28,7 @@ export default function SearchPage() {
 
   const { data, isFetching, isError } = useSearch(params.get('q') ?? '');
   const results = data?.data;
+  const { isPathEnabled } = useSitePages();
 
   return (
     <>
@@ -54,7 +56,7 @@ export default function SearchPage() {
                 ['News', results.news, '/news/', 'news'] as const,
                 ['Galleries', results.gallery, '/gallery/', 'gallery'] as const,
               ] as const
-            ).map(([label, items, prefix, kind]) => (
+            ).filter(([, , prefix]) => isPathEnabled(prefix)).map(([label, items, prefix, kind]) => (
               <section key={label}>
                 <h2 className="text-sm uppercase tracking-widest text-accent">
                   {label} ({items.length})

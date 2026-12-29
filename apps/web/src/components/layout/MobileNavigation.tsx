@@ -1,15 +1,17 @@
 import { NavLink } from 'react-router-dom';
 import { cn } from '../../lib/cn.ts';
 import { mobileNav } from '../../lib/navigation.ts';
+import { useSitePages } from '../../lib/sitePages.ts';
 
 export function MobileNavigation() {
+  const { isPathEnabled } = useSitePages();
   return (
     <nav
       aria-label="Bottom menu"
       className="safe-pb safe-px fixed inset-x-0 bottom-0 z-40 border-t border-border/80 bg-bg/92 backdrop-blur-xl md:hidden"
     >
       <ul className="mx-auto flex w-full max-w-lg items-stretch justify-between px-2 pt-1.5">
-        {mobileNav.map((item) => {
+        {mobileNav.filter((item) => isPathEnabled(item.to)).map((item) => {
           const Icon = item.icon;
           return (
             <li key={item.to} className="min-w-0 flex-1">

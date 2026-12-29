@@ -10,6 +10,7 @@ import {
   Newspaper,
   Search,
   ShieldCheck,
+  Ticket,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
@@ -28,6 +29,7 @@ export const primaryNav: NavItem[] = [
   { to: '/filmmaking', label: 'Filmmaking', icon: Clapperboard },
   { to: '/news', label: 'News', icon: Newspaper },
   { to: '/people', label: 'Gallery', icon: Images },
+  { to: '/theatres', label: 'Theatres', icon: Ticket },
   { to: '/contact', label: 'Contact', icon: Mail },
 ];
 
@@ -45,6 +47,7 @@ export const homeCategoryNav: NavItem[] = [
   { to: '/filmmaking', label: 'Filmmaking', icon: Clapperboard, description: 'Learn the craft' },
   { to: '/news', label: 'News', icon: Newspaper, description: 'Latest buzz' },
   { to: '/people', label: 'Gallery', icon: Images, description: 'Stars & crew' },
+  { to: '/theatres', label: 'Theatres', icon: Ticket, description: 'Cinemas nearby' },
   { to: '/contact', label: 'Contact', icon: Mail, description: 'Get in touch' },
 ];
 
@@ -67,6 +70,7 @@ export const moreLinks: NavItem[] = [
     icon: CalendarDays,
     description: 'Releases and cinema events',
   },
+  { to: '/theatres', label: 'Theatres', icon: Ticket, description: 'Theatres across Karnataka' },
   { to: '/search', label: 'Search', icon: Search, description: 'Find films and people' },
   { to: '/contact', label: 'Contact', icon: Mail, description: 'Get in touch' },
   { to: '/privacy', label: 'Privacy', icon: ShieldCheck, description: 'How we handle data' },
@@ -85,6 +89,7 @@ export const footerSections: FooterSection[] = [
       { to: '/filmmaking', label: 'Filmmaking' },
       { to: '/news', label: 'News' },
       { to: '/people', label: 'Gallery' },
+      { to: '/theatres', label: 'Theatres' },
     ],
   },
   {

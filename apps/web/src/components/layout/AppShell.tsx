@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Outlet, useLocation } from 'react-router-dom';
+import { Link, Outlet, useLocation } from 'react-router-dom';
+import { EyeOff } from 'lucide-react';
+import { EmptyState } from '../common/EmptyState.tsx';
+import { Skeleton } from '../common/Skeleton.tsx';
+import { useSitePages } from '../../lib/sitePages.ts';
+import { container } from '../../lib/layout.ts';
 import { InstallPrompt } from '../common/InstallPrompt.tsx';
 import { SearchOverlay } from '../search/SearchOverlay.tsx';
 import { LoginModal } from '../auth/LoginModal.tsx';
@@ -27,6 +32,9 @@ export function AppShell() {
   const { pathname, hash } = useLocation();
   const hydrate = useAuthStore((s) => s.hydrate);
   const serverWaking = useServerStatusStore((s) => s.slowRequests > 0);
+  const isAdmin = useAuthStore((s) => Boolean(s.token));
+  const { pages, isPathEnabled, isLoading: pagesLoading } = useSitePages();
+  const pageHidden = !isPathEnabled(pathname);
 
   useEffect(() => {
     hydrate();
@@ -64,7 +72,7 @@ export function AppShell() {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === '/' && !isTypingTarget(event.target)) {
+      if (pages.search && event.key === '/' && !isTypingTarget(event.target)) {
         event.preventDefault();
         setSearchOpen(true);
       }
@@ -73,7 +81,7 @@ export function AppShell() {
     return () => {
       document.removeEventListener('keydown', onKeyDown);
     };
-  }, []);
+  }, [pages.search]);
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -95,7 +103,35 @@ export function AppShell() {
       ) : null}
 
       <main id="main" className="flex-1">
-        <Outlet context={{ openSearch }} />
+        {!pageHidden ? (
+          <Outlet context={{ openSearch }} />
+        ) : isAdmin ? (
+          <>
+            <div className="border-b border-accent/30 bg-accent/10 px-4 py-2 text-center text-xs text-accent">
+              This page is hidden from visitors.{' '}
+              <Link to="/admin/settings" className="underline">
+                Change in Configuration
+              </Link>
+            </div>
+            <Outlet context={{ openSearch }} />
+          </>
+        ) : pagesLoading ? (
+          <div className={`${container} py-10`}>
+            <Skeleton className="h-64 w-full" />
+          </div>
+        ) : (
+          <div className={`${container} py-16`}>
+            <EmptyState
+              icon={<EyeOff size={24} aria-hidden="true" />}
+              title="This page is not available right now"
+              action={
+                <Link to="/" className="btn-gold">
+                  Back to Home
+                </Link>
+              }
+            />
+          </div>
+        )}
       </main>
 
       {/* Extra bottom space clears the fixed mobile nav (md:hidden) */}
@@ -104,7 +140,7 @@ export function AppShell() {
       </div>
       <MobileNavigation />
       <InstallPrompt />
-      <SearchOverlay open={searchOpen} onClose={closeSearch} />
+      <SearchOverlay open={searchOpen && pages.search} onClose={closeSearch} />
       <LoginModal />
     </div>
   );

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { fetchSearch } from '../api/fallback.ts';
+import { useSitePages } from '../lib/sitePages.ts';
 
 export type SearchSuggestionMovie = {
   id: string;
@@ -99,7 +100,8 @@ function genreLine(m: ApiMovie): string {
 
 export function useDeferredSearch(query: string, debounceMs = 220): DeferredSearchState {
   const trimmed = query.trim();
-  const [results, setResults] = useState<LiveSearchResults>(EMPTY);
+  const [found, setResults] = useState<LiveSearchResults>(EMPTY);
+  const { pages } = useSitePages();
   const [searching, setSearching] = useState(false);
 
   useEffect(() => {
@@ -170,6 +172,13 @@ export function useDeferredSearch(query: string, debounceMs = 220): DeferredSear
       clearTimeout(timer);
     };
   }, [trimmed, debounceMs]);
+
+  const results: LiveSearchResults = {
+    movies: pages.movies ? found.movies : [],
+    people: pages.people ? found.people : [],
+    news: pages.news ? found.news : [],
+    filmmaking: pages.filmmaking ? found.filmmaking : [],
+  };
 
   const total =
     results.movies.length +

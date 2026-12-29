@@ -35,6 +35,9 @@ const FilmmakingVideoPage = lazy(() => import('./pages/filmmaking/FilmmakingVide
 const FilmmakingManagerPage = lazy(
   () => import('./pages/admin/filmmaking/FilmmakingManagerPage.tsx'),
 );
+const TheatresPage = lazy(() => import('./pages/TheatresPage.tsx'));
+const AdminTheatresPage = lazy(() => import('./pages/admin/AdminTheatresPage.tsx'));
+const AdminSettingsPage = lazy(() => import('./pages/admin/AdminSettingsPage.tsx'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage.tsx'));
 
 function RedirectToAgentic({ tab }: { tab?: 'settings' }) {
@@ -74,6 +77,7 @@ export default function App() {
             <Route path="scripts/:slug" element={<ScriptDetailPage />} />
             <Route path="calendar" element={<CalendarPage />} />
             <Route path="search" element={<SearchPage />} />
+            <Route path="theatres" element={<TheatresPage />} />
             <Route path="filmmaking" element={<FilmmakingHubPage />} />
             <Route path="filmmaking/video/:slug" element={<FilmmakingVideoPage />} />
             <Route path="filmmaking/:slug" element={<FilmmakingDepartmentPage />} />
@@ -147,6 +151,22 @@ export default function App() {
               element={
                 <RequireAdmin>
                   <FilmmakingManagerPage />
+                </RequireAdmin>
+              }
+            />
+            <Route
+              path="admin/theatres"
+              element={
+                <RequireAdmin>
+                  <AdminTheatresPage />
+                </RequireAdmin>
+              }
+            />
+            <Route
+              path="admin/settings"
+              element={
+                <RequireAdmin>
+                  <AdminSettingsPage />
                 </RequireAdmin>
               }
             />

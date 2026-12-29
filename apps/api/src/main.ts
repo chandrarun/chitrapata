@@ -26,6 +26,8 @@ import { notificationsRouter } from './routes/notifications.js';
 import { filmmakingRouter } from './routes/filmmaking.js';
 import { analyticsRouter, adminAnalyticsRouter, pruneAnalytics } from './routes/analytics.js';
 import { authRouter, ensureDefaultAdmin } from './routes/auth.js';
+import { adminTheatresRouter } from './routes/adminTheatres.js';
+import { adminSiteConfigRouter, requireSitePage, siteConfigRouter } from './routes/siteConfig.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { requireAdmin, requireAdminForMutations } from './middleware/auth.js';
 import {
@@ -102,7 +104,11 @@ app.use('/api/admin/news-agent', requireAdmin, adminNewsAgentRouter);
 app.use('/api/admin/agents', requireAdmin, adminAgentsRouter);
 app.use('/api/admin/notifications', requireAdmin, notificationsRouter);
 app.use('/api/admin/analytics', requireAdmin, adminAnalyticsRouter);
+app.use('/api/admin/theatres', requireAdmin, adminTheatresRouter);
+app.use('/api/admin/site-config', requireAdmin, adminSiteConfigRouter);
 app.use('/api/admin', requireAdmin, adminRouter);
+
+app.use('/api/site-config', siteConfigRouter);
 
 app.use('/api/movies', moviesRouter);
 app.use('/api/people', peopleRouter);
@@ -112,7 +118,7 @@ app.use('/api/calendar', calendarRouter);
 app.use('/api/search', searchRouter);
 app.use('/api/stats', statsRouter);
 app.use('/api/intelligence', requireAdminForMutations, intelligenceRouter);
-app.use('/api/theatres', theatresRouter);
+app.use('/api/theatres', requireSitePage('theatres'), theatresRouter);
 app.use('/api/scripts', scriptsRouter);
 app.use('/api/filmmaking', filmmakingRouter);
 app.use('/api/analytics', analyticsRouter);
