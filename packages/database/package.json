@@ -18,6 +18,7 @@
     "seed:filmmaking": "tsx prisma/seed-filmmaking.ts",
     "seed:cities": "tsx prisma/seed-cities.ts",
     "seed:theatres": "tsx prisma/seed-osm-theatres.ts",
+    "import:theatres": "tsx prisma/import-karnataka-theatres.ts",
     "backfill:posters": "tsx prisma/backfill-posters.ts",
     "import:tmdb": "tsx prisma/import-tmdb.ts",
     "sync:releases": "tsx prisma/sync-releases.ts",
